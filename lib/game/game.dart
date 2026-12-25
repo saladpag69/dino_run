@@ -13,13 +13,16 @@ import 'package:flame/components/text_component.dart';
 import 'package:flame/game/base_game.dart';
 import 'package:flame/game/game.dart';
 import 'package:flame/gestures.dart';
+import 'package:flame/keyboard.dart';
 import 'package:flame/position.dart';
 import 'package:flame/text_config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 // This is the main game class.
-class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
+class DinoGame extends BaseGame
+    with TapDetector, HasWidgetsOverlay, KeyboardEvents {
   /// Difficulty settings of the level being played.
   final LevelConfig level;
 
@@ -112,6 +115,20 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
     super.onTapDown(details);
     if (!_isGameOver && !_isGamePaused && !_isLevelComplete) {
       _dino.jump();
+    }
+  }
+
+  /// Jump with Space, Up arrow or W on a keyboard.
+  @override
+  void onKeyEvent(RawKeyEvent event) {
+    if (event is! RawKeyDownEvent) return;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.keyW) {
+      if (!_isGameOver && !_isGamePaused && !_isLevelComplete) {
+        _dino.jump();
+      }
     }
   }
 
