@@ -14,7 +14,15 @@ class GamePlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _dinoGame.widget,
+      // Listener sees touch and mouse presses on every platform,
+      // including mobile browsers. Translucent so HUD buttons still work.
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _dinoGame.handleTap(),
+        // Fill the screen so presses anywhere on the game hit the Listener
+        // (on web the game widget's box was smaller than what it draws).
+        child: SizedBox.expand(child: _dinoGame.widget),
+      ),
     );
   }
 }

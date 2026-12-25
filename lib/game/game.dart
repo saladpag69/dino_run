@@ -12,7 +12,6 @@ import 'package:flame/components/parallax_component.dart';
 import 'package:flame/components/text_component.dart';
 import 'package:flame/game/base_game.dart';
 import 'package:flame/game/game.dart';
-import 'package:flame/gestures.dart';
 import 'package:flame/keyboard.dart';
 import 'package:flame/position.dart';
 import 'package:flame/text_config.dart';
@@ -21,8 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 // This is the main game class.
-class DinoGame extends BaseGame
-    with TapDetector, HasWidgetsOverlay, KeyboardEvents {
+class DinoGame extends BaseGame with HasWidgetsOverlay, KeyboardEvents {
   /// Difficulty settings of the level being played.
   final LevelConfig level;
 
@@ -108,11 +106,10 @@ class DinoGame extends BaseGame
         Position(((size.width / 2) - (_scoreText.width / 2)), 0));
   }
 
-  /// This method comes from [TapDetector] mixin and it gets called everytime
-  /// the screen is tapped.
-  @override
-  void onTapDown(TapDownDetails details) {
-    super.onTapDown(details);
+  /// Called for every touch or mouse press on the game screen
+  /// (wired up with a [Listener] in [GamePlay]; Flame's TapDetector
+  /// does not receive touch events on mobile browsers).
+  void handleTap() {
     if (!_isGameOver && !_isGamePaused && !_isLevelComplete) {
       _dino.jump();
     }
