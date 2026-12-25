@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เกมของเรา</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#ffd23f;color:#2b2140;font:17px/1.4 Mali,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:20px}
+h1{font-size:clamp(34px,7vw,52px);margin:0;line-height:1.05;text-align:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;width:100%;max-width:760px}
+a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 18px;border-radius:30px;color:#fff;text-decoration:none;box-shadow:0 6px 0 #0002;transition:transform .12s}
+a:active{transform:translateY(3px)}
+a:focus-visible{outline:4px solid #2b2140;outline-offset:3px}
+a span{font-size:72px;line-height:1.1}
+a b{font-size:28px;text-shadow:0 2px 0 #0003}
+a small{font-size:15px}
+.baby{background:#ff6b6b}.dino{background:#2f9e6e}
+</style>
+</head>
+<body>
+<h1>เลือกเกม</h1>
+<div class="g">
+  <a class="baby" href="baby/"><span>🎈</span><b>เกมหนูน้อย</b><small>6 เกมฝึกสมอง สำหรับเด็ก 2 ขวบ</small></a>
+  <a class="dino" href="dino/"><span>🦖</span><b>Dino Run</b><small>วิ่งกระโดด 100 ด่าน · แตะ หรือกด Space</small></a>
+</div>
+</body>
+</html>
