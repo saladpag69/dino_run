@@ -51,6 +51,9 @@ class Enemy extends AnimationComponent {
   /// Reference to [EnemyData] used for creation of this enemy.
   EnemyData _myData;
 
+  /// Speed multiplier coming from the current level.
+  final double speedMultiplier;
+
   /// A shared random generator for all the [Enemy]s.
   static Random _random = Random();
 
@@ -85,7 +88,7 @@ class Enemy extends AnimationComponent {
     ),
   };
 
-  Enemy(EnemyType enemyType) : super.empty() {
+  Enemy(EnemyType enemyType, {this.speedMultiplier = 1.0}) : super.empty() {
     /// First get reference to correct [EnemyData].
     _myData = _enemyDetails[enemyType];
 
@@ -131,7 +134,7 @@ class Enemy extends AnimationComponent {
   @override
   void update(double t) {
     super.update(t);
-    this.x -= _myData.speed * t;
+    this.x -= _myData.speed * speedMultiplier * t;
   }
 
   // This method is used by the flame engine to check if this component should be destroyed.

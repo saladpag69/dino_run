@@ -2,8 +2,11 @@ import 'package:dino_run/game/audio_manager.dart';
 import 'package:dino_run/game/dino.dart';
 import 'package:dino_run/game/enemy.dart';
 import 'package:dino_run/game/enemy_manager.dart';
+import 'package:dino_run/game/level.dart';
+import 'package:dino_run/game/progress_manager.dart';
 import 'package:dino_run/widgets/game_over_menu.dart';
 import 'package:dino_run/widgets/hud.dart';
+import 'package:dino_run/widgets/level_complete_menu.dart';
 import 'package:dino_run/widgets/pause_menu.dart';
 import 'package:flame/components/parallax_component.dart';
 import 'package:flame/components/text_component.dart';
@@ -17,8 +20,14 @@ import 'package:flutter/widgets.dart';
 
 // This is the main game class.
 class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
+  /// Difficulty settings of the level being played.
+  final LevelConfig level;
+
   // This variable stores the current score of player.
   int score;
+
+  /// Progress towards [LevelConfig.targetScore], from 0.0 to 1.0.
+  final ValueNotifier<double> progress = ValueNotifier(0.0);
 
   // A temp variable for score calculations.
   double _elapsedTime = 0.0;
@@ -38,10 +47,11 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
   // These flags help to detect current state of the game.
   bool _isGameOver = false;
   bool _isGamePaused = false;
+  bool _isLevelComplete = false;
 
   /// This default constructor is responsible for creating all the components
   /// and adding them to [DinoGame]'s components list.
-  DinoGame() {
+  DinoGame(this.level) {
     /// Last [ParallaxImage] uses [LayerFill.none] so that ground does not
     /// take up the whole screen.
     _parallaxComponent = ParallaxComponent(
@@ -53,7 +63,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
         ParallaxImage('parallax/plx-5.png'),
         ParallaxImage('parallax/plx-6.png', fill: LayerFill.none),
       ],
-      baseSpeed: Offset(100, 0),
+      baseSpeed: Offset(100 * level.speedMultiplier, 0),
       layerDelta: Offset(20, 0),
     );
     add(_parallaxComponent);
@@ -61,7 +71,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
     _dino = Dino();
     add(_dino);
 
-    _enemyManager = EnemyManager();
+    _enemyManager = EnemyManager(level);
     add(_enemyManager);
 
     score = 0;
@@ -77,6 +87,8 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
       'Hud',
       HUD(
         life: _dino.life,
+        progress: progress,
+        level: level,
         onPausePressed: pauseGame,
       ),
     );
@@ -98,7 +110,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
   @override
   void onTapDown(TapDownDetails details) {
     super.onTapDown(details);
-    if (!_isGameOver && !_isGamePaused) {
+    if (!_isGameOver && !_isGamePaused && !_isLevelComplete) {
       _dino.jump();
     }
   }
@@ -113,6 +125,13 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
       _elapsedTime = 0.0;
       score += 1;
       _scoreText.text = score.toString();
+      progress.value = (score / level.targetScore).clamp(0.0, 1.0).toDouble();
+    }
+
+    // Reaching the target score finishes the level.
+    if (!_isLevelComplete && !_isGameOver && score >= level.targetScore) {
+      levelComplete();
+      return;
     }
 
     /// This code is responsible for hit detection of [_dino]
@@ -124,7 +143,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
     });
 
     // If dino runs out of lives, game is over.
-    if (_dino.life.value <= 0) {
+    if (_dino.life.value <= 0 && !_isGameOver && !_isLevelComplete) {
       gameOver();
     }
   }
@@ -152,7 +171,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
   void pauseGame() {
     pauseEngine();
 
-    if (!_isGameOver) {
+    if (!_isGameOver && !_isLevelComplete) {
       _isGamePaused = true;
       // Adds the pause menu.
       addWidgetOverlay(
@@ -188,7 +207,28 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
       'GameOverMenu',
       GameOverMenu(
         score: score,
+        level: level,
         onRestartPressed: reset,
+      ),
+    );
+    AudioManager.instance.pauseBgm();
+  }
+
+  // This method is called when the player reaches the target score.
+  void levelComplete() {
+    pauseEngine();
+    _isLevelComplete = true;
+    _enemyManager.stop();
+
+    final stars = LevelConfig.starsFor(_dino.life.value);
+    ProgressManager.instance.completeLevel(level.number, stars);
+
+    addWidgetOverlay(
+      'LevelCompleteMenu',
+      LevelCompleteMenu(
+        level: level,
+        stars: stars,
+        onRetryPressed: reset,
       ),
     );
     AudioManager.instance.pauseBgm();
@@ -197,6 +237,8 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
   // This method takes care of resetting all the game data to initial state.
   void reset() {
     this.score = 0;
+    _scoreText.text = '0';
+    progress.value = 0.0;
     _dino.life.value = 5;
     _dino.run();
 
@@ -211,7 +253,9 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
     );
 
     removeWidgetOverlay('GameOverMenu');
+    removeWidgetOverlay('LevelCompleteMenu');
     _isGameOver = false;
+    _isLevelComplete = false;
     resumeEngine();
     AudioManager.instance.resumeBgm();
   }

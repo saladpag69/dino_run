@@ -1,4 +1,5 @@
 import 'package:dino_run/game/audio_manager.dart';
+import 'package:dino_run/game/progress_manager.dart';
 import 'package:dino_run/screens/main_menu.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ Future performInitialSetup() async {
 
   final dir = await getApplicationDocumentsDirectory();
   Hive.init(dir.path);
+
+  await ProgressManager.instance.init();
 
   await AudioManager.instance
       .init(['8Bit Platformer Loop.wav', 'hurt7.wav', 'jump14.wav']);

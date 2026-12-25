@@ -1,4 +1,4 @@
-import 'package:dino_run/screens/game_play.dart';
+import 'package:dino_run/screens/level_select.dart';
 import 'package:flutter/material.dart';
 
 /// This class displays the first menu on [MainMenu]
@@ -30,7 +30,7 @@ class Menu extends StatelessWidget {
           onPressed: () {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
-                builder: (context) => GamePlay(),
+                builder: (context) => LevelSelect(),
               ),
             );
           },

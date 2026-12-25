@@ -3,46 +3,39 @@ import 'dart:ui';
 
 import 'package:dino_run/game/enemy.dart';
 import 'package:dino_run/game/game.dart';
+import 'package:dino_run/game/level.dart';
 import 'package:flame/components/component.dart';
 import 'package:flame/components/mixins/has_game_ref.dart';
-import 'package:flame/time.dart';
-import 'package:flutter/cupertino.dart';
 
-// This class is responsible for spawning random enemies at certain
-// interval of time depending upon players current score.
+// This class is responsible for spawning random enemies
+// based on the current [LevelConfig].
 class EnemyManager extends Component with HasGameRef<DinoGame> {
   /// Random generator required for randomly selecting [EnemyType]
-  Random _random;
+  final Random _random = Random();
 
-  // Timer to decide when to spawn next enemy.
-  Timer _timer;
+  /// Difficulty settings of the current level.
+  final LevelConfig level;
 
-  // This indicates how aggressively enemies are spawned.
-  int _spawnLevel;
+  // Seconds left until the next enemy spawns.
+  double _countdown = 0.0;
 
-  EnemyManager() {
-    _random = Random();
-    _spawnLevel = 0;
-    _timer = Timer(4, repeat: true, callback: () {
-      spawnRandomEnemy();
-    });
+  // When false, no new enemies are spawned (e.g. after level is complete).
+  bool _active = true;
+
+  EnemyManager(this.level) {
+    reset();
   }
 
-  /// This method is responsible for spawning an enemy of random [EnemyType].
+  /// This method is responsible for spawning an enemy of random [EnemyType]
+  /// from the types allowed in [level].
   void spawnRandomEnemy() {
-    /// Get a random integer from 0 to number of [EnemyType]s -1.
-    final randomNumber = _random.nextInt(EnemyType.values.length);
-    final randomEnemyType = EnemyType.values.elementAt(randomNumber);
-    final newEnemy = Enemy(randomEnemyType);
+    final types = level.enemyTypes;
+    final randomEnemyType = types[_random.nextInt(types.length)];
+    final newEnemy = Enemy(
+      randomEnemyType,
+      speedMultiplier: level.speedMultiplier,
+    );
     gameRef.addLater(newEnemy);
-  }
-
-  /// This method starts the [_timer]. It get called when this [EnemyManager]
-  /// gets added to an [Game] instance.
-  @override
-  void onMount() {
-    super.onMount();
-    _timer.start();
   }
 
   /// Not needed for [EnemyManager] but [Component] class forces to implement it.
@@ -51,30 +44,24 @@ class EnemyManager extends Component with HasGameRef<DinoGame> {
 
   @override
   void update(double t) {
-    _timer.update(t);
+    if (!_active) return;
 
-    /// This increases [_spawnLevel] by 1, every 500 score points.
-    var newSpawnLevel = (gameRef.score ~/ 500);
-    if (_spawnLevel < newSpawnLevel) {
-      _spawnLevel = newSpawnLevel;
-
-      // y = 4 / (1 + 0.1 * x)
-      var newWaitTime = (4 / (1 + (0.1 * _spawnLevel)));
-
-      _timer.stop();
-      _timer = Timer(newWaitTime, repeat: true, callback: () {
-        spawnRandomEnemy();
-      });
-      _timer.start();
+    _countdown -= t;
+    if (_countdown <= 0) {
+      spawnRandomEnemy();
+      _countdown = level.nextSpawnDelay(_random);
     }
   }
 
-  /// This method is responsible for resetting the [_spawnLevel] and [_timer]
+  /// Stops spawning new enemies.
+  void stop() {
+    _active = false;
+  }
+
+  /// Resets spawning to the start of the level.
   void reset() {
-    _spawnLevel = 0;
-    _timer = Timer(4, repeat: true, callback: () {
-      spawnRandomEnemy();
-    });
-    _timer.start();
+    _active = true;
+    // Give the player a short breather at the start.
+    _countdown = 1.5;
   }
 }

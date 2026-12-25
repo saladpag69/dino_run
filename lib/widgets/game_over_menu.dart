@@ -1,4 +1,5 @@
-import 'package:dino_run/screens/main_menu.dart';
+import 'package:dino_run/game/level.dart';
+import 'package:dino_run/screens/level_select.dart';
 import 'package:flutter/material.dart';
 
 // Builds the game over menu for this game.
@@ -6,12 +7,16 @@ class GameOverMenu extends StatelessWidget {
   // Score to display on game over menu.
   final int score;
 
+  // The level that was being played.
+  final LevelConfig level;
+
   // This function will be called when restart button is pressed.
   final Function onRestartPressed;
 
   const GameOverMenu({
     Key key,
     @required this.score,
+    @required this.level,
     @required this.onRestartPressed,
   })  : assert(score != null),
         assert(onRestartPressed != null),
@@ -39,7 +44,7 @@ class GameOverMenu extends StatelessWidget {
                 style: TextStyle(fontSize: 30.0, color: Colors.white),
               ),
               Text(
-                'Your score was $score',
+                'Level ${level.number}: $score / ${level.targetScore}',
                 style: TextStyle(fontSize: 30.0, color: Colors.white),
               ),
               Row(
@@ -62,13 +67,13 @@ class GameOverMenu extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 2),
                     child: RaisedButton(
                       child: Text(
-                        'Main Menu',
+                        'Levels',
                         style: TextStyle(fontSize: 30.0),
                       ),
                       onPressed: () {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
-                            builder: (context) => MainMenu(),
+                            builder: (context) => LevelSelect(),
                           ),
                         );
                       },
