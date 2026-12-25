@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>เกมหนูน้อย</title>
-<meta name="claude:search" content="ชุดเกมฝึกสมองสำหรับเด็กเล็ก 2 ขวบ 6 เกมในหน้าเดียว: เป่าลูกโป่งเรียนสี เสียงสัตว์ จับคู่รูปทรง นับเลข 1-5 เปิดการ์ดจับคู่ และระบายสีด้วยนิ้ว ปุ่มใหญ่ สีสดใส ไม่มีแพ้ ไม่จับเวลา มีเสียงพูดภาษาไทยและตัวเตือนพักสายตา Toddler learning games, baby brain games, colors shapes animals counting.">
+<title>Little Learners · เกมหนูน้อย</title>
+<meta name="claude:search" content="ชุดเกมฝึกสมองสำหรับเด็กเล็ก 2 ขวบ 6 เกมในหน้าเดียว: เป่าลูกโป่งเรียนสี เสียงสัตว์ จับคู่รูปทรง นับเลข 1-5 เปิดการ์ดจับคู่ และระบายสีด้วยนิ้ว ปุ่มใหญ่ สีสดใส ไม่มีแพ้ ไม่จับเวลา มีเสียงพูดภาษาอังกฤษหรือไทย คำศัพท์อังกฤษตัวใหญ่พร้อมคำแปลไทย และตัวเตือนพักสายตา English learning games for toddlers: colors, animals, shapes, counting 1-5, memory and finger painting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #home{background:var(--sun);overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
 #home header{display:flex;align-items:center;gap:12px;max-width:1100px;width:100%;margin:0 auto 14px}
 #home h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;flex:1}
-#fs{background:#fff8;border-radius:999px;padding:10px 18px;min-height:44px;font-size:15px}
+#fs,#lang{background:#fff8;border-radius:999px;padding:10px 18px;min-height:44px;font-size:15px}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1100px;width:100%;margin:0 auto}
 .tile{background:var(--c);border-radius:28px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 #0002;transition:transform .12s}
 .tile:active{transform:scale(.96) translateY(3px);box-shadow:0 3px 0 #0002}
@@ -38,7 +38,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #homeBtn{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--coral) calc(var(--p,0)*1turn),#fff 0);display:grid;place-items:center;box-shadow:0 4px 0 #0002;flex:none}
 #homeBtn span{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}
 #holdHint{font-size:13px;opacity:.7;max-width:9em;line-height:1.2}
-#cap{flex:1;text-align:center;font-size:clamp(26px,5vw,44px);font-weight:700;min-height:1.3em;color:var(--ink);text-shadow:0 2px 0 #fff8}
+#cap .sub{display:block;font-size:.42em;font-weight:500;opacity:.75;line-height:1.2}
+#cap{flex:1;text-align:center;font-size:clamp(28px,5.5vw,48px);font-weight:700;min-height:1.3em;line-height:1.1;color:var(--ink);text-shadow:0 2px 0 #fff8}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
 
@@ -97,23 +98,18 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 
 <section id="home" class="screen on">
   <header>
-    <h1>เกมหนูน้อย</h1>
-    <button id="fs">เต็มจอ</button>
+    <h1 id="t1"></h1>
+    <button id="lang"></button>
+    <button id="fs"></button>
   </header>
   <div id="grid"></div>
-  <div id="tips">
-    <b>สำหรับคุณพ่อคุณแม่</b>
-    เล่นไปด้วยกันกับลูก แล้วพูดชื่อสี สัตว์ และตัวเลขตามไปด้วย ลูกจะได้คำศัพท์มากกว่าเล่นคนเดียว
-    องค์การอนามัยโลก (WHO) แนะนำว่าเด็ก 2–4 ปีควรดูจอไม่เกินวันละ 1 ชั่วโมง ยิ่งน้อยยิ่งดี
-    เกมนี้จะเตือนให้พักทุก 10 นาที ถ้าจะออกจากเกมหรือเล่นต่อ ต้องกดปุ่มค้างไว้ ลูกจะได้ไม่เผลอกดออก
-    ถ้าไม่มีเสียงพูด แปลว่าเครื่องไม่มีเสียงพูดภาษาไทย ให้อ่านคำตัวใหญ่ด้านบนให้ลูกฟังแทน
-  </div>
+  <div id="tips"></div>
 </section>
 
 <section id="play" class="screen">
   <div id="bar">
     <button id="homeBtn" aria-label="กดค้างเพื่อกลับหน้าแรก"><span><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#2b2140"/></svg></span></button>
-    <div id="holdHint">กดค้าง<br>เพื่อออก</div>
+    <div id="holdHint"></div>
     <div id="cap"></div>
   </div>
   <div id="stage"></div>
@@ -121,11 +117,11 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 
 <div id="brk">
   <div class="moon">🌙</div>
-  <h2>พักสายตากันหน่อยนะ</h2>
-  <p>เล่นมา 10 นาทีแล้ว ลองชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน</p>
+  <h2 id="brkT"></h2>
+  <p id="brkP"></p>
   <div class="acts">
-    <button id="brkHome">กดค้าง: กลับหน้าแรก</button>
-    <button id="brkGo">กดค้าง: เล่นต่ออีก 10 นาที</button>
+    <button id="brkHome"></button>
+    <button id="brkGo"></button>
   </div>
 </div>
 
@@ -158,14 +154,26 @@ const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'sine', 
 const boop = () => tone(260, .2, 'sine', .15, 0, 200);
 const note = i => tone([523, 587, 659, 784, 880, 1047, 1175][i % 7], .25, 'triangle', .2);
 
-/* ---------- Thai speech (if the device has a Thai voice) ---------- */
-let voice = null;
-function findVoice() { try { voice = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang)) || null; } catch (e) { voice = null; } }
+/* ---------- language + speech ---------- */
+let lang = 'en';
+try { lang = localStorage.getItem('kids-lang') || 'en'; } catch (e) {}
+const L = (en, th) => lang === 'en' ? en : th;
+let voices = { en: null, th: null };
+function findVoice() {
+  try {
+    const v = speechSynthesis.getVoices();
+    voices.en = v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+    voices.th = v.find(x => /^th/i.test(x.lang)) || null;
+  } catch (e) {}
+}
 try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
-function say(text) {
-  $('cap').textContent = text;
-  if (!voice) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .85; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* en: English text, th: Thai text. Shows the chosen language big and the other small. */
+function say(en, th) {
+  const main = lang === 'en' ? en : th, sub = lang === 'en' ? th : en;
+  $('cap').innerHTML = esc(main) + (sub ? `<span class="sub">${esc(sub)}</span>` : '');
+  const voice = voices[lang]; if (!voice) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(main); u.voice = voice; u.lang = voice.lang; u.rate = lang === 'en' ? .8 : .85; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
 }
 
 /* ---------- confetti ---------- */
@@ -204,29 +212,37 @@ function hold(el, ms, fn) {
 
 /* ---------- shapes ---------- */
 const SHAPES = [
-  { n: 'วงกลม', d: '<circle cx="50" cy="50" r="42"/>' },
-  { n: 'สี่เหลี่ยม', d: '<rect x="10" y="10" width="80" height="80" rx="8"/>' },
-  { n: 'สามเหลี่ยม', d: '<path d="M50 8 94 88H6z"/>' },
-  { n: 'ดาว', d: '<path d="M50 5l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 36l30-3z"/>' },
-  { n: 'หัวใจ', d: '<path d="M50 90S8 62 8 34C8 18 20 8 33 8c8 0 14 4 17 10 3-6 9-10 17-10 13 0 25 10 25 26 0 28-42 56-42 56z"/>' },
+  { en: 'Circle', n: 'วงกลม', d: '<circle cx="50" cy="50" r="42"/>' },
+  { en: 'Square', n: 'สี่เหลี่ยม', d: '<rect x="10" y="10" width="80" height="80" rx="8"/>' },
+  { en: 'Triangle', n: 'สามเหลี่ยม', d: '<path d="M50 8 94 88H6z"/>' },
+  { en: 'Star', n: 'ดาว', d: '<path d="M50 5l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 36l30-3z"/>' },
+  { en: 'Heart', n: 'หัวใจ', d: '<path d="M50 90S8 62 8 34C8 18 20 8 33 8c8 0 14 4 17 10 3-6 9-10 17-10 13 0 25 10 25 26 0 28-42 56-42 56z"/>' },
 ];
 const shapeSvg = (s, fill, stroke) => `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="${stroke || 'none'}" stroke-width="5" stroke-dasharray="${stroke ? '10 7' : ''}" stroke-linejoin="round">${s.d}</g></svg>`;
 
 const COLORS = [
-  { n: 'สีแดง', c: '#ff4d4d' }, { n: 'สีเหลือง', c: '#ffc61a' }, { n: 'สีเขียว', c: '#3ccf6e' },
-  { n: 'สีฟ้า', c: '#3aa8ff' }, { n: 'สีม่วง', c: '#a66bff' }, { n: 'สีส้ม', c: '#ff9a3c' }, { n: 'สีชมพู', c: '#ff7ac3' },
+  { en: 'Red', n: 'สีแดง', c: '#ff4d4d' }, { en: 'Yellow', n: 'สีเหลือง', c: '#ffc61a' }, { en: 'Green', n: 'สีเขียว', c: '#3ccf6e' },
+  { en: 'Blue', n: 'สีฟ้า', c: '#3aa8ff' }, { en: 'Purple', n: 'สีม่วง', c: '#a66bff' }, { en: 'Orange', n: 'สีส้ม', c: '#ff9a3c' }, { en: 'Pink', n: 'สีชมพู', c: '#ff7ac3' },
 ];
 const ANIMALS = [
-  { e: '🐶', n: 'หมา', s: 'โฮ่ง โฮ่ง' }, { e: '🐱', n: 'แมว', s: 'เหมียว เหมียว' }, { e: '🐮', n: 'วัว', s: 'มอ มอ' },
-  { e: '🐷', n: 'หมู', s: 'อู๊ด อู๊ด' }, { e: '🐔', n: 'ไก่', s: 'เอ้กอีเอ้กเอ้ก' }, { e: '🦆', n: 'เป็ด', s: 'ก้าบ ก้าบ' },
-  { e: '🐘', n: 'ช้าง', s: 'แปร๊น' }, { e: '🐸', n: 'กบ', s: 'อ๊บ อ๊บ' }, { e: '🐑', n: 'แกะ', s: 'แบ๊ แบ๊' },
+  { e: '🐶', en: 'Dog', es: 'Woof woof!', n: 'หมา', s: 'โฮ่ง โฮ่ง' }, { e: '🐱', en: 'Cat', es: 'Meow!', n: 'แมว', s: 'เหมียว เหมียว' },
+  { e: '🐮', en: 'Cow', es: 'Moo!', n: 'วัว', s: 'มอ มอ' }, { e: '🐷', en: 'Pig', es: 'Oink oink!', n: 'หมู', s: 'อู๊ด อู๊ด' },
+  { e: '🐔', en: 'Chicken', es: 'Cluck cluck!', n: 'ไก่', s: 'กุ๊ก กุ๊ก' }, { e: '🦆', en: 'Duck', es: 'Quack quack!', n: 'เป็ด', s: 'ก้าบ ก้าบ' },
+  { e: '🐘', en: 'Elephant', es: 'Pawoo!', n: 'ช้าง', s: 'แปร๊น' }, { e: '🐸', en: 'Frog', es: 'Ribbit!', n: 'กบ', s: 'อ๊บ อ๊บ' },
+  { e: '🐑', en: 'Sheep', es: 'Baa baa!', n: 'แกะ', s: 'แบ๊ แบ๊' },
 ];
 const NUM = ['หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า'];
-const FRUIT = [{ e: '🍎', n: 'แอปเปิล' }, { e: '🍌', n: 'กล้วย' }, { e: '🍊', n: 'ส้ม' }, { e: '🍓', n: 'สตรอว์เบอร์รี' }, { e: '🍉', n: 'แตงโม' }];
+const NUM_EN = ['One', 'Two', 'Three', 'Four', 'Five'];
+const FRUIT = [
+  { e: '🍎', en: 'apple', ens: 'apples', n: 'แอปเปิล' }, { e: '🍌', en: 'banana', ens: 'bananas', n: 'กล้วย' },
+  { e: '🍊', en: 'orange', ens: 'oranges', n: 'ส้ม' }, { e: '🍓', en: 'strawberry', ens: 'strawberries', n: 'สตรอว์เบอร์รี' },
+  { e: '🍉', en: 'watermelon', ens: 'watermelons', n: 'แตงโม' },
+];
+const cap1 = t => t[0].toUpperCase() + t.slice(1);
 
 /* ---------- games: each mount(stage) returns a cleanup function ---------- */
 const GAMES = [
-  { id: 'balloon', pic: '🎈', name: 'ลูกโป่ง', skill: 'เรียนสี · มือกับตา', c: '#ff6b6b', bg: '#bfe9ff', mount(st) {
+  { id: 'balloon', pic: '🎈', name: ['Balloons', 'ลูกโป่ง'], skill: ['Colors', 'เรียนสี · มือกับตา'], c: '#ff6b6b', bg: '#bfe9ff', mount(st) {
     let list = [], raf = 0, lastT = performance.now(), spawnT = 0;
     function spawn() {
       const col = pick(COLORS), el = document.createElement('div');
@@ -237,7 +253,7 @@ const GAMES = [
       const b = { el, col, x: rnd(0, Math.max(1, st.clientWidth - w)), y: st.clientHeight + 20, v: rnd(45, 85), sway: rnd(0, 6) };
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); if (b.dead) return; b.dead = true;
-        const [x, y] = center(el); burst(x, y, 34, col.c); pop(); say(col.n);
+        const [x, y] = center(el); burst(x, y, 34, col.c); pop(); say(col.en, col.n);
         el.remove(); list = list.filter(o => o !== b);
       });
       list.push(b);
@@ -249,36 +265,36 @@ const GAMES = [
       list = list.filter(b => { if (b.y < -200) { b.el.remove(); return false; } return true; });
       raf = requestAnimationFrame(loop);
     }
-    say('แตะลูกโป่งเลย');
+    say('Pop the balloons!', 'แตะลูกโป่งเลย');
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   } },
 
-  { id: 'animal', pic: '🐮', name: 'เสียงสัตว์', skill: 'คำศัพท์ · การฟัง', c: '#3ccf6e', bg: '#d8f7c4', mount(st) {
-    st.innerHTML = `<div class="agrid">${ANIMALS.map((a, i) => `<button class="animal" data-i="${i}" aria-label="${a.n}">${a.e}</button>`).join('')}</div>`;
+  { id: 'animal', pic: '🐮', name: ['Animals', 'เสียงสัตว์'], skill: ['Words · Listening', 'คำศัพท์ · การฟัง'], c: '#3ccf6e', bg: '#d8f7c4', mount(st) {
+    st.innerHTML = `<div class="agrid">${ANIMALS.map((a, i) => `<button class="animal" data-i="${i}" aria-label="${a.en}">${a.e}</button>`).join('')}</div>`;
     st.querySelectorAll('.animal').forEach(btn => btn.addEventListener('pointerdown', e => {
       e.preventDefault(); const a = ANIMALS[btn.dataset.i];
       btn.classList.remove('bounce'); void btn.offsetWidth; btn.classList.add('bounce');
-      note(+btn.dataset.i); say(`${a.n} ร้อง ${a.s}`);
+      note(+btn.dataset.i); say(`${a.en}! ${a.es}`, `${a.n} ร้อง ${a.s}`);
     }));
-    say('สัตว์ร้องว่าอะไรนะ');
+    say('What does it say?', 'สัตว์ร้องว่าอะไรนะ');
     return () => {};
   } },
 
-  { id: 'shape', pic: '⭐', name: 'จับคู่รูปทรง', skill: 'รูปทรง · การสังเกต', c: '#a66bff', bg: '#efe3ff', mount(st) {
+  { id: 'shape', pic: '⭐', name: ['Shapes', 'จับคู่รูปทรง'], skill: ['Matching', 'รูปทรง · การสังเกต'], c: '#a66bff', bg: '#efe3ff', mount(st) {
     let score = 0, timer = 0;
     function round() {
       const n = score < 5 ? 2 : 3;
       const opts = shuffle(SHAPES).slice(0, n), ans = pick(opts), col = pick(COLORS);
       st.innerHTML = `<div class="center"><div class="target">${shapeSvg(ans, col.c)}</div><div class="row">${opts.map((s, i) => `<button class="choice" data-i="${i}" aria-label="${s.n}">${shapeSvg(s, '#ffffffaa', '#2b214088')}</button>`).join('')}</div></div>`;
-      say(`หา${ans.n}`);
+      say(`Find the ${ans.en.toLowerCase()}!`, `หา${ans.n}`);
       let done = false;
       st.querySelectorAll('.choice').forEach(btn => btn.addEventListener('pointerdown', e => {
         e.preventDefault(); if (done) return;
         const s = opts[btn.dataset.i];
         if (s === ans) {
           done = true; score++;
-          btn.innerHTML = shapeSvg(s, col.c); party(btn); say(`${s.n} เก่งมาก`);
+          btn.innerHTML = shapeSvg(s, col.c); party(btn); say(`${s.en}! Great job!`, `${s.n} เก่งมาก`);
           timer = setTimeout(round, 1600);
         } else { btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble'); boop(); }
       }));
@@ -287,20 +303,20 @@ const GAMES = [
     return () => clearTimeout(timer);
   } },
 
-  { id: 'count', pic: '🍎', name: 'นับเลข', skill: 'นับ 1–5', c: '#ff9a3c', bg: '#fff0c2', mount(st) {
+  { id: 'count', pic: '🍎', name: ['Counting', 'นับเลข'], skill: ['Numbers 1–5', 'นับ 1–5'], c: '#ff9a3c', bg: '#fff0c2', mount(st) {
     let k = 0, timer = 0;
     function round() {
       const n = k < 5 ? k + 1 : 2 + Math.floor(Math.random() * 4); k++;
       const f = pick(FRUIT); let c = 0;
       st.innerHTML = `<div class="center"><div class="big" id="cnt">&nbsp;</div><div class="row">${Array.from({ length: n }, () => `<button class="fruit" aria-label="${f.n}">${f.e}</button>`).join('')}</div></div>`;
-      say(`แตะ${f.n}แล้วนับกัน`);
+      say(`Let's count the ${f.ens}!`, `แตะ${f.n}แล้วนับกัน`);
       st.querySelectorAll('.fruit').forEach(btn => btn.addEventListener('pointerdown', e => {
         e.preventDefault(); if (btn.classList.contains('done')) return;
         c++; btn.classList.add('done');
         btn.insertAdjacentHTML('beforeend', `<span class="n">${c}</span>`);
-        $('cnt').textContent = c; note(c - 1); say(NUM[c - 1]);
+        $('cnt').textContent = c; note(c - 1); say(NUM_EN[c - 1], NUM[c - 1]);
         if (c === n) {
-          setTimeout(() => { party($('cnt')); say(`${f.n} ${NUM[n - 1]} ลูก เก่งมาก`); }, 500);
+          setTimeout(() => { party($('cnt')); say(`${NUM_EN[n - 1]} ${n === 1 ? f.en : f.ens}! Great job!`, `${f.n} ${NUM[n - 1]} ลูก เก่งมาก`); }, 500);
           timer = setTimeout(round, 2600);
         }
       }));
@@ -309,25 +325,25 @@ const GAMES = [
     return () => clearTimeout(timer);
   } },
 
-  { id: 'memory', pic: '🃏', name: 'เปิดการ์ด', skill: 'ความจำ', c: '#3aa8ff', bg: '#d6eeff', mount(st) {
+  { id: 'memory', pic: '🃏', name: ['Memory', 'เปิดการ์ด'], skill: ['Find pairs', 'ความจำ'], c: '#3aa8ff', bg: '#d6eeff', mount(st) {
     let pairs = 2, timer = 0;
     function round() {
       const pool = shuffle(ANIMALS).slice(0, pairs), deck = shuffle([...pool, ...pool]);
       let open = [], got = 0, busy = false;
       st.innerHTML = `<div class="center"><div class="mgrid" style="--cols:${pairs === 2 ? 2 : 3}">${deck.map((a, i) => `<button class="card" data-i="${i}" aria-label="การ์ด"><i><span>${a.e}</span></i></button>`).join('')}</div></div>`;
-      say('เปิดการ์ด หาตัวที่เหมือนกัน');
+      say('Find the pairs!', 'เปิดการ์ด หาตัวที่เหมือนกัน');
       st.querySelectorAll('.card').forEach(btn => btn.addEventListener('pointerdown', e => {
         e.preventDefault();
         if (busy || btn.classList.contains('up')) return;
         btn.classList.add('up'); note(open.length); open.push(btn);
-        const a = deck[btn.dataset.i]; say(a.n);
+        const a = deck[btn.dataset.i]; say(a.en, a.n);
         if (open.length < 2) return;
         const [x, y] = open;
         if (deck[x.dataset.i] === deck[y.dataset.i]) {
           x.classList.add('got'); y.classList.add('got'); open = []; got++;
           const [cx, cy] = center(y); burst(cx, cy, 24); tone(880, .2, 'sine', .2);
           if (got === pairs) {
-            setTimeout(() => { party(st.querySelector('.mgrid')); say('เก่งมาก ครบแล้ว'); }, 400);
+            setTimeout(() => { party(st.querySelector('.mgrid')); say('Great job! All done!', 'เก่งมาก ครบแล้ว'); }, 400);
             pairs = Math.min(3, pairs + 1);
             timer = setTimeout(round, 2600);
           }
@@ -341,7 +357,7 @@ const GAMES = [
     return () => clearTimeout(timer);
   } },
 
-  { id: 'paint', pic: '🖍️', name: 'ระบายสี', skill: 'ความคิดสร้างสรรค์ · มือ', c: '#ff7ac3', bg: '#ffe0f0', mount(st) {
+  { id: 'paint', pic: '🖍️', name: ['Painting', 'ระบายสี'], skill: ['Draw & create', 'ความคิดสร้างสรรค์ · มือ'], c: '#ff7ac3', bg: '#ffe0f0', mount(st) {
     st.innerHTML = `<canvas id="paintCv"></canvas><div class="pal">${COLORS.map((c, i) => `<button class="dot${i === 0 ? ' sel' : ''}" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}"></button>`).join('')}<button class="dot rain" data-i="r" aria-label="สีรุ้ง"></button><button class="clear">ล้าง</button></div>`;
     const cv = $('paintCv'), g = cv.getContext('2d'); let color = COLORS[0].c, rain = false, hue = 0;
     const strokes = new Map();
@@ -367,17 +383,46 @@ const GAMES = [
     st.querySelectorAll('.dot').forEach(btn => btn.addEventListener('pointerdown', e => {
       e.preventDefault(); st.querySelectorAll('.dot').forEach(d => d.classList.remove('sel')); btn.classList.add('sel');
       const i = btn.dataset.i; rain = i === 'r';
-      if (rain) say('สีรุ้ง'); else { color = COLORS[i].c; say(COLORS[i].n); }
+      if (rain) say('Rainbow!', 'สีรุ้ง'); else { color = COLORS[i].c; say(COLORS[i].en, COLORS[i].n); }
       note(rain ? 6 : +i);
     }));
+    st.querySelector('.clear').textContent = L('Clear', 'ล้าง');
     st.querySelector('.clear').addEventListener('click', () => { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); pop(); });
-    say('ใช้นิ้ววาดรูปเลย');
+    say("Let's draw!", 'ใช้นิ้ววาดรูปเลย');
     return () => ro.disconnect();
   } },
 ];
 
 /* ---------- navigation ---------- */
-$('grid').innerHTML = GAMES.map((g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name}</b><small>${g.skill}</small></button>`).join('');
+const TIPS = {
+  en: `<b>For parents · สำหรับคุณพ่อคุณแม่</b>
+    เล่นไปด้วยกัน แล้วพูดคำอังกฤษตามเสียงในเกม เช่น “Red!” “Dog! Woof woof!” ชวนลูกพูดตาม ลูกจะจำคำได้ดีกว่าเล่นคนเดียว
+    คำอังกฤษจะขึ้นตัวใหญ่ คำแปลไทยขึ้นตัวเล็กด้านล่าง กดปุ่ม “ไทย” ด้านบนถ้าจะสลับเป็นภาษาไทย
+    องค์การอนามัยโลก (WHO) แนะนำว่าเด็ก 2–4 ปีควรดูจอไม่เกินวันละ 1 ชั่วโมง ยิ่งน้อยยิ่งดี เกมนี้จะเตือนให้พักทุก 10 นาที
+    ปุ่มออกและปุ่มเล่นต่อต้องกดค้างไว้ ลูกจะได้ไม่เผลอกด`,
+  th: `<b>สำหรับคุณพ่อคุณแม่</b>
+    เล่นไปด้วยกันกับลูก แล้วพูดชื่อสี สัตว์ และตัวเลขตามไปด้วย ลูกจะได้คำศัพท์มากกว่าเล่นคนเดียว
+    องค์การอนามัยโลก (WHO) แนะนำว่าเด็ก 2–4 ปีควรดูจอไม่เกินวันละ 1 ชั่วโมง ยิ่งน้อยยิ่งดี เกมนี้จะเตือนให้พักทุก 10 นาที
+    ปุ่มออกและปุ่มเล่นต่อต้องกดค้างไว้ ลูกจะได้ไม่เผลอกด
+    ถ้าไม่มีเสียงพูด แปลว่าเครื่องไม่มีเสียงพูดภาษาไทย ให้อ่านคำตัวใหญ่ด้านบนให้ลูกฟังแทน`,
+};
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('t1').textContent = L('Little Learners', 'เกมหนูน้อย');
+  $('lang').textContent = L('ไทย', 'English');
+  $('fs').textContent = L('Full screen', 'เต็มจอ');
+  $('tips').innerHTML = TIPS[lang];
+  $('holdHint').innerHTML = L('Hold to<br>exit', 'กดค้าง<br>เพื่อออก');
+  $('homeBtn').setAttribute('aria-label', L('Hold to go home', 'กดค้างเพื่อกลับหน้าแรก'));
+  $('brkT').textContent = L('Time for a break!', 'พักสายตากันหน่อยนะ');
+  $('brkP').textContent = L('10 minutes of play. Time to run, sing or build blocks together! · เล่นมา 10 นาทีแล้ว ชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน', 'เล่นมา 10 นาทีแล้ว ลองชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน');
+  $('brkHome').textContent = L('Hold: Home', 'กดค้าง: กลับหน้าแรก');
+  $('brkGo').textContent = L('Hold: 10 more minutes', 'กดค้าง: เล่นต่ออีก 10 นาที');
+  const k = lang === 'en' ? 0 : 1;
+  $('grid').innerHTML = GAMES.map((g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name[k]}</b><small>${g.skill[k]}</small></button>`).join('');
+}
+applyLang();
+$('lang').addEventListener('click', () => { lang = lang === 'en' ? 'th' : 'en'; try { localStorage.setItem('kids-lang', lang); } catch (e) {} applyLang(); });
 let cleanup = null, current = null;
 function open(i) {
   audio();
@@ -404,7 +449,7 @@ setInterval(() => {
   const now = performance.now();
   if (current && !document.hidden && !$('brk').classList.contains('on')) {
     playedMs += now - tickT;
-    if (playedMs >= LIMIT) { $('brk').classList.add('on'); try { speechSynthesis.cancel(); } catch (e) {} say('พักสายตากันหน่อยนะ'); }
+    if (playedMs >= LIMIT) { $('brk').classList.add('on'); try { speechSynthesis.cancel(); } catch (e) {} say('Time for a break!', 'พักสายตากันหน่อยนะ'); }
   }
   tickT = now;
 }, 1000);
