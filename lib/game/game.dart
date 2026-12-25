@@ -93,7 +93,7 @@ class DinoGame extends BaseGame with TapDetector, HasWidgetsOverlay {
       ),
     );
 
-    AudioManager.instance.startBgm('8Bit Platformer Loop.wav');
+    AudioManager.instance.startBgm('bgm.wav');
   }
 
   @override

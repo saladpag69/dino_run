@@ -17,9 +17,6 @@ class AudioManager {
   /// [listenableBgm] and [listenableSfx] by reading user preferences.
   /// It is also responsible for pre-caching given list of [files].
   Future<void> init(List<String> files) async {
-    Flame.bgm.initialize();
-    await Flame.audio.loadAll(files);
-
     _pref = await Hive.openBox('preferences');
 
     // On first launch of the game SFX will be null,
@@ -36,6 +33,15 @@ class AudioManager {
 
     _sfx = ValueNotifier(_pref.get('sfx'));
     _bgm = ValueNotifier(_pref.get('bgm'));
+
+    // Audio is optional: if it can't load (e.g. some browsers),
+    // the game still runs without sound.
+    try {
+      Flame.bgm.initialize();
+      await Flame.audio.loadAll(files);
+    } catch (e) {
+      debugPrint('Audio disabled: $e');
+    }
   }
 
   Box _pref;
@@ -63,35 +69,44 @@ class AudioManager {
   // Starts the given audio file as BGM on loop.
   void startBgm(String fileName) {
     if (_bgm.value) {
-      Flame.bgm.play(fileName, volume: 0.4);
+      _safe(() => Flame.bgm.play(fileName, volume: 0.4));
     }
   }
 
   // Pauses currently playing BGM if any.
   void pauseBgm() {
     if (_bgm.value) {
-      Flame.bgm.pause();
+      _safe(() => Flame.bgm.pause());
     }
   }
 
   // Resumes currently paused BGM if any.
   void resumeBgm() {
     if (_bgm.value) {
-      Flame.bgm.resume();
+      _safe(() => Flame.bgm.resume());
     }
   }
 
   // Stops currently playing BGM if any.
   void stopBgm() {
     if (_bgm.value) {
-      Flame.bgm.stop();
+      _safe(() => Flame.bgm.stop());
     }
   }
 
   // Plays the given audio file once.
   void playSfx(String fileName) {
     if (_sfx.value) {
-      Flame.audio.play(fileName);
+      _safe(() => Flame.audio.play(fileName));
+    }
+  }
+
+  // Runs an audio call and ignores errors so sound problems never crash the game.
+  void _safe(Function f) {
+    try {
+      f();
+    } catch (e) {
+      debugPrint('Audio error: $e');
     }
   }
 }

@@ -2,6 +2,7 @@ import 'package:dino_run/game/audio_manager.dart';
 import 'package:dino_run/game/progress_manager.dart';
 import 'package:dino_run/screens/main_menu.dart';
 import 'package:flame/flame.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
@@ -19,13 +20,15 @@ Future performInitialSetup() async {
   await Flame.util.fullScreen();
   await Flame.util.setLandscape();
 
-  final dir = await getApplicationDocumentsDirectory();
-  Hive.init(dir.path);
+  // On web, Hive stores data in the browser (IndexedDB) and needs no path.
+  if (!kIsWeb) {
+    final dir = await getApplicationDocumentsDirectory();
+    Hive.init(dir.path);
+  }
 
   await ProgressManager.instance.init();
 
-  await AudioManager.instance
-      .init(['8Bit Platformer Loop.wav', 'hurt7.wav', 'jump14.wav']);
+  await AudioManager.instance.init(['bgm.wav', 'hurt7.wav', 'jump14.wav']);
 }
 
 class MyApp extends StatelessWidget {

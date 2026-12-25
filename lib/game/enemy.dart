@@ -60,7 +60,7 @@ class Enemy extends AnimationComponent {
   /// A shared constant map of [EnemyType] and their corresponding [EnemyData].
   static const Map<EnemyType, EnemyData> _enemyDetails = {
     EnemyType.AngryPig: EnemyData(
-      imageName: 'AngryPig/Walk (36x30).png',
+      imageName: 'AngryPig/walk.png',
       nColumns: 16,
       nRows: 1,
       textureHeight: 30,
@@ -69,7 +69,7 @@ class Enemy extends AnimationComponent {
       speed: 250,
     ),
     EnemyType.Bat: EnemyData(
-      imageName: 'Bat/Flying (46x30).png',
+      imageName: 'Bat/flying.png',
       nColumns: 7,
       nRows: 1,
       textureHeight: 30,
@@ -78,7 +78,7 @@ class Enemy extends AnimationComponent {
       speed: 300,
     ),
     EnemyType.Rino: EnemyData(
-      imageName: 'Rino/Run (52x34).png',
+      imageName: 'Rino/run.png',
       nColumns: 6,
       nRows: 1,
       textureHeight: 34,

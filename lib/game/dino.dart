@@ -45,7 +45,7 @@ class Dino extends AnimationComponent {
 
     /// Reads the sprite sheet for dino and creates a [SpriteSheet] object.
     final spriteSheet = SpriteSheet(
-      imageName: 'DinoSprites - tard.png',
+      imageName: 'dino.png',
       textureWidth: 24,
       textureHeight: 24,
       columns: 24,

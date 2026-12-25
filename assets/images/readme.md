@@ -2,7 +2,7 @@
 
 ## Dino
 
-- [DinoSprites - tard.png](DinoSprites%20-%20tard.png)
+- [DinoSprites - tard.png](dino.png)
 - [DinoSprites_tard.gif](DinoSprites_tard.gif)
   - Author: <https://arks.itch.io/>
   - Link: <https://arks.itch.io/dino-characters>
@@ -20,8 +20,8 @@
 
 ## Enemies
 
-- [AngryBig/Walk (36x30).png](AngryPig/Walk%20(36x30).png)
-- [Bat/Flying (46x30).png](Bat/Flying%20(46x30).png)
-- [Rino/Run (52x34).png](Rino/Run%20(52x34).png)
+- [AngryBig/Walk (36x30).png](AngryPig/walk.png)
+- [Bat/Flying (46x30).png](Bat/flying.png)
+- [Rino/Run (52x34).png](Rino/run.png)
   - Author: <https://pixelfrog-store.itch.io/>
   - Link: <https://pixelfrog-store.itch.io/pixel-adventure-2>
