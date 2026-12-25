@@ -65,6 +65,7 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.05;margin:0;color:var(--pink);te
 /* touch buttons */
 #pad{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:0 max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));pointer-events:none;z-index:4}
 #pad.on{display:flex}
+.pb2{min-height:48px;padding:0 22px;border-radius:24px;background:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 0 #0002}
 #pad .grp{display:flex;gap:10px}
 #pad button{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#ffffffcc;font-size:28px;font-weight:700;box-shadow:0 4px 0 #0002}
 #pad button:active{transform:translateY(3px)}
@@ -82,6 +83,7 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.05;margin:0;color:var(--pink);te
     <div class="track" title="ระยะถึงรถไอติม"><div class="fill" id="pfill" style="width:0"></div><span class="ico" id="kidIco" style="left:14px">🧒</span><span class="ico" id="cartIco">🍦</span></div>
     <div class="track happy" title="ความสุข"><div class="fill" id="hfill" style="width:0"></div><span class="lbl">ความสุข · Happy</span></div>
   </div>
+  <button class="rbtn" id="pauseBtn" aria-label="พักเกม (P)">⏸</button>
   <button class="rbtn" id="musicBtn" aria-label="เปิด/ปิดเพลง">🎵</button>
   <button class="rbtn" id="muteBtn" aria-label="เปิด/ปิดเสียง">🔊</button>
 </div>
@@ -106,6 +108,16 @@ h1{font-size:clamp(38px,8vw,60px);line-height:1.05;margin:0;color:var(--pink);te
     <button class="big" id="playBtn">เริ่มเล่น (PLAY)</button>
     <p class="hint">คีย์บอร์ด: ลูกศร หรือ W A S D · มือถือ: ปัดนิ้ว ซ้าย ขวา ขึ้น ลง หรือแตะเพื่อกระโดด</p>
     <div id="loadMsg"></div>
+  </div>
+</div>
+
+<div class="ov" id="pauseOv">
+  <div class="card">
+    <h1>พักก่อน</h1>
+    <p class="sub">Paused · รถไอติมจอดรออยู่ 🍦</p>
+    <button class="big" id="resumeBtn">เล่นต่อ (RESUME)</button>
+    <p class="hint"><button class="pb2" id="restartBtn">↻ เริ่มใหม่ (RESTART)</button></p>
+    <p class="hint">กด P หรือ Esc เพื่อพัก/เล่นต่อ · Press P or Esc</p>
   </div>
 </div>
 
@@ -553,6 +565,7 @@ function startMusic() {
   nextT = ac.currentTime + 0.1; step = 0;
   musicTimer = setInterval(() => {
     const sp = 60 / 126 / 2;
+    if (nextT < ac.currentTime - 0.05) nextT = ac.currentTime + 0.05; // skip notes missed while throttled
     while (nextT < ac.currentTime + 0.25) {
       const n = MEL[step % 32];
       if (n) tone(NOTE(n), sp * 1.6, 'triangle', 0.07, nextT - ac.currentTime, null, music);
@@ -650,6 +663,7 @@ function act(a) {
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'slide', KeyS: 'slide' };
 addEventListener('keydown', e => {
   if (e.code === 'Enter' && state === 'start') { startGame(); return; }
+  if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) { if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); return; }
   const a = KEYS[e.code]; if (!a) return;
   e.preventDefault(); if (!e.repeat) act(a);
 });
@@ -669,12 +683,40 @@ function startGame() {
   initAudio(); syncAudioBtns();
   resetGame();
   state = 'play';
-  $('startOv').classList.remove('on'); $('endOv').classList.remove('on');
+  $('startOv').classList.remove('on'); $('endOv').classList.remove('on'); $('pauseOv').classList.remove('on');
   $('hud').classList.add('on'); $('pad').classList.add('on');
   startMusic();
   S.bell(); toast('ไล่ให้ทัน! Catch the cart! 🍦', 1600);
 }
 $('playBtn').addEventListener('click', startGame);
+
+/* ================= pause (button, P/Esc, auto when the app goes to background) ================= */
+function pauseGame() {
+  if (state !== 'play') return;
+  state = 'paused';
+  stopMusic();
+  if (ac && ac.state === 'running') ac.suspend().catch(() => {});
+  $('pauseOv').classList.add('on'); $('pad').classList.remove('on');
+}
+function resumeGame() {
+  if (state !== 'paused') return;
+  initAudio();
+  state = 'play';
+  $('pauseOv').classList.remove('on'); $('pad').classList.add('on');
+  startMusic();
+}
+$('pauseBtn').addEventListener('click', pauseGame);
+$('resumeBtn').addEventListener('click', resumeGame);
+$('restartBtn').addEventListener('click', startGame);
+function onHidden() {
+  if (state === 'play') pauseGame();
+  else if (ac && ac.state === 'running') ac.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) onHidden();
+  else if (ac && state !== 'paused' && ac.state === 'suspended') ac.resume().catch(() => {});
+});
+addEventListener('pagehide', onHidden);
 $('againBtn').addEventListener('click', startGame);
 
 /* ================= HUD ================= */
@@ -737,6 +779,7 @@ const camPos = new T.Vector3(0, 3.4, 7), camLook = new T.Vector3(0, 1.2, -6), tm
 let last = performance.now(), idleT = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state === 'paused') { renderer.render(scene, camera); requestAnimationFrame(loop); return; }
   if (state === 'play') updatePlay(dt);
   else if (state === 'victory') updateVictory(dt);
   else updateIdle(dt);
