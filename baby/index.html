@@ -76,8 +76,12 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .card.got i span{background:#e7ffd9}
 
 /* paint */
-#paintCv{position:absolute;left:0;top:0;width:100%;height:calc(100% - 92px);display:block;background:#fff;border-radius:22px 22px 0 0;touch-action:none}
-.pal{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;background:#fff}
+.paint{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0}
+#paintCv{flex:1 1 0;min-height:0;width:100%;display:block;background:#fff;border-radius:22px 22px 0 0;touch-action:none}
+/* every colour stays visible: two rows on phones held upright, one row when there is width */
+.pal{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px 8px;box-shadow:0 -2px 0 #0001}
+@media(max-width:699px){.pal{gap:10px 6px}.pal .dot{width:clamp(50px,16vw,58px);height:clamp(50px,16vw,58px)}}
+@media(min-width:540px) and (max-width:699px){.pal{flex-wrap:nowrap}.pal .dot{width:50px;height:50px}}
 .dot{width:58px;height:58px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 4px 0 #0002;border:5px solid #fff}
 .dot.sel{border-color:var(--ink);transform:scale(1.1)}
 .dot.rain{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
@@ -622,7 +626,7 @@ const GAMES = [
   } },
 
   { id: 'paint', pic: '🖍️', name: ['Painting', 'ระบายสี'], skill: ['Draw & create', 'ความคิดสร้างสรรค์ · มือ'], c: '#ff7ac3', bg: '#ffe0f0', mount(st) {
-    st.innerHTML = `<canvas id="paintCv"></canvas><div class="pal">${COLORS.map((c, i) => `<button class="dot${i === 0 ? ' sel' : ''}" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}"></button>`).join('')}<button class="dot rain" data-i="r" aria-label="สีรุ้ง"></button><button class="clear">ล้าง</button></div>`;
+    st.innerHTML = `<div class="paint"><canvas id="paintCv"></canvas><div class="pal">${COLORS.map((c, i) => `<button class="dot${i === 0 ? ' sel' : ''}" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}"></button>`).join('')}<button class="dot rain" data-i="r" aria-label="สีรุ้ง"></button><button class="clear">ล้าง</button></div></div>`;
     const cv = $('paintCv'), g = cv.getContext('2d'); let color = COLORS[0].c, rain = false, hue = 0;
     const strokes = new Map();
     function size() {
