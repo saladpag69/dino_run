@@ -28,7 +28,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .tile .pic{font-size:clamp(56px,10vw,76px);line-height:1.1}
 .tile b{font-size:24px;color:#fff;text-shadow:0 2px 0 #0003}
 .tile small{font-size:14px;color:#fff;opacity:.95}
-@media(min-width:640px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:640px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #tips{max-width:1100px;margin:18px auto 0;background:#fff7;border-radius:20px;padding:14px 18px;font-size:15px}
 #tips b{display:block;font-size:17px;margin-bottom:4px}
 
@@ -82,6 +82,25 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .dot.sel{border-color:var(--ink);transform:scale(1.1)}
 .dot.rain{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
 .clear{height:58px;padding:0 18px;border-radius:29px;background:var(--ink);color:#fff;flex:none;font-size:18px}
+
+/* theme packs */
+.pmenu{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;padding:8px 14px 18px}
+.mode{background:#fff;border-radius:32px;padding:14px;width:min(88%,calc((100vh - 130px)*1.3),440px);box-shadow:0 6px 0 #0002}
+.mode .six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode .six svg{width:100%;display:block}
+.mode b{display:block;font-size:22px;margin-top:4px}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:4px 8px 8px}
+.kid{position:relative;width:var(--w);height:var(--h)}
+.kid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kid button{position:absolute;background:none;padding:0;border-radius:22%;touch-action:none}
+.kid [data-word=head]{border-radius:45%}
+.mv{transform-box:fill-box;transform-origin:center}
+.go-head{animation:nod .7s}.go-eyes{animation:blink .7s}.go-nose,.go-mouth{animation:grow .7s}.go-hands{animation:wave .8s}.go-feet{animation:kick .7s}
+@keyframes nod{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes blink{20%,60%{transform:scaleY(.1)}40%,80%{transform:scaleY(1.15)}}
+@keyframes grow{40%{transform:scale(1.6)}70%{transform:scale(1.2)}}
+@keyframes wave{20%,60%{transform:rotate(-22deg)}40%,80%{transform:rotate(22deg)}}
+@keyframes kick{30%,70%{transform:translateY(-14px)}50%{transform:none}}
 
 /* break */
 #brk{position:fixed;inset:0;background:#2b2140ee;color:#fff;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
@@ -402,6 +421,84 @@ function playSong(song, onLine, onEnd) {
 }
 let pendingSong = null;
 
+/* ---------- theme packs: six words (en, n = Thai, pic = SVG) that come back in every mode ---------- */
+const SKIN = '#f6c199', SKIN2 = '#e59f73', HAIR = '#4a2f2a';
+/* body parts drawn around 0,0 so the child and the small pictures use the same art */
+const ART = {
+  eye: '<ellipse rx="22" ry="25" fill="#fff"/><circle r="14" cy="2" fill="#3b2620"/><circle r="5" cx="5" cy="-4" fill="#fff"/>',
+  nose: `<path d="M-15 6C-15-10-6-14 0-14S15-10 15 6C15 15-15 15-15 6z" fill="${SKIN2}"/><ellipse cx="-4" cy="-4" rx="4" ry="3" fill="#fff8"/>`,
+  mouth: '<path d="M-34-12Q0-4 34-12Q30 22 0 22T-34-12z" fill="#a8324a"/><path d="M-27-10Q0-3 27-10L24-3Q0 3-24-3z" fill="#fff"/><path d="M-18 15Q0 2 18 15Q10 22 0 22T-18 15z" fill="#ff8fa3"/>',
+  hand: `<g stroke="${SKIN}" stroke-width="13" stroke-linecap="round"><path d="M-14-8-24-32M-5-12-9-42M6-12 7-42M15-8 23-34M14 8 34-6"/></g><ellipse cy="3" rx="22" ry="21" fill="${SKIN}"/><path d="M-9 6Q0 13 9 5" stroke="${SKIN2}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  foot: `<path d="M-24-22C-24-40 24-40 24-22 26 0 30 6 28 18H-28C-30 6-26 0-24-22z" fill="${SKIN}"/><g fill="${SKIN}" stroke="${SKIN2}" stroke-width="2"><circle cx="-20" cy="20" r="12"/><circle cx="-3" cy="23" r="9"/><circle cx="10" cy="22" r="8"/><circle cx="21" cy="19" r="7"/><circle cx="30" cy="14" r="6"/></g>`,
+  skull: `<g fill="${SKIN}"><ellipse cx="-126" cy="8" rx="18" ry="24"/><ellipse cx="126" cy="8" rx="18" ry="24"/><ellipse rx="125" ry="115"/></g><path d="M-128 2C-136-92-70-134 0-134S136-92 128 2C116-38 88-62 46-72 14-52-34-52-62-70-98-56-118-32-128 2z" fill="${HAIR}"/><g fill="#ff9d8f88"><circle cx="-82" cy="42" r="17"/><circle cx="82" cy="42" r="17"/></g>`,
+};
+const at = (x, y, art, sx = 1, sy = 1) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${art}</g>`;
+const mv = (part, art) => `<g class="mv" data-mv="${part}">${art}</g>`;
+const face = () => mv('head', ART.skull + at(-52, -12, mv('eyes', ART.eye)) + at(52, -12, mv('eyes', ART.eye)) + at(0, 26, mv('nose', ART.nose)) + at(0, 76, mv('mouth', ART.mouth)));
+const picSvg = (box, art) => `<svg viewBox="${box}" aria-hidden="true">${art}</svg>`;
+/* the child stands on tall screens and sits on wide ones, so every part stays big enough for a small finger */
+function childScene(tall) {
+  const w = tall ? 330 : 440, h = tall ? 545 : 310, cx = w / 2, cy = 138, hx = tall ? 46 : 44, hy = tall ? 344 : 160, fx = tall ? 50 : 112, fy = tall ? 508 : 274;
+  const limb = (d, c, t) => `<path d="${d}" stroke="${c}" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const both = f => f(-1) + f(1);
+  const body = tall
+    ? limb(`M${cx} 240V275`, SKIN2, 44) + both(s => limb(`M${cx + s * 48} 288L${cx + s * (cx - hx)} ${hy + 26}`, SKIN, 24) + limb(`M${cx + s * 46} 286L${cx + s * 72} 312`, '#3aa8ff', 36) + limb(`M${cx + s * 36} 410L${cx + s * fx} 482`, SKIN, 34))
+      + `<path d="M${cx - 58} 278Q${cx} 246 ${cx + 58} 278L${cx + 62} 392H${cx - 62}z" fill="#3aa8ff"/><path d="M${cx - 62} 384H${cx + 62}L${cx + 70} 440H${cx + 8}L${cx} 416 ${cx - 8} 440H${cx - 70}z" fill="#ff9a3c"/>` + at(cx - 22, 306, SHAPES[3].d.replace('/>', ' fill="#ffd23f"/>'), .44, .44)
+    : both(s => limb(`M${cx + s * 46} 240Q${cx + s * 130} 240 ${cx + s * (cx - hx)} ${hy + 18}`, SKIN, 24) + limb(`M${cx + s * 34} 292L${cx + s * 84} 282`, '#ff9a3c', 36))
+      + `<path d="M${cx - 56} 240H${cx + 56}L${cx + 60} 308H${cx - 60}z" fill="#3aa8ff"/>`;
+  const svg = body + both(s => at(cx + s * (cx - hx), hy, mv('hands', ART.hand), -s) + at(cx + s * fx, fy, mv('feet', ART.foot), s, tall ? 1 : -1)) + at(cx, cy, face());
+  // tap areas [part, x, y, width, height]; the head lies under the face parts
+  const zones = [['head', cx - 142, 2, 284, 254], ['eyes', cx - 106, cy - 62, 72, 92], ['eyes', cx + 34, cy - 62, 72, 92], ['nose', cx - 34, cy - 16, 68, 68], ['mouth', cx - 52, cy + 52, 104, 68]];
+  for (const s of [-1, 1]) zones.push(['hands', cx + s * (cx - hx) - 42, hy - 52, 84, 88], ['feet', cx + s * fx - 42, fy - 42, 84, 80]);
+  return { w, h, svg, zones };
+}
+const PACKS = {
+  body: { name: ['My Body', 'ร่างกาย'], pic: '🙋', c: '#ff7ac3', bg: '#e3f6d8', modes: ['tap'], scene: childScene, words: [
+    { id: 'head', en: 'Head', n: 'หัว', pic: picSvg('-150 -145 300 270', face()) },
+    { id: 'eyes', en: 'Eyes', n: 'ตา', pic: picSvg('-62 -56 124 112', '<rect x="-60" y="-38" width="120" height="76" rx="36" fill="' + SKIN + '"/>' + at(-28, 0, ART.eye) + at(28, 0, ART.eye)) },
+    { id: 'nose', en: 'Nose', n: 'จมูก', pic: picSvg('-75 -68 150 135', '<circle r="62" fill="' + SKIN + '"/>' + at(0, 0, ART.nose, 2, 2)) },
+    { id: 'mouth', en: 'Mouth', n: 'ปาก', pic: picSvg('-44 -35 88 79', ART.mouth) },
+    { id: 'hands', en: 'Hands', n: 'มือ', pic: picSvg('-78 -80 156 140', at(-36, 6, ART.hand) + at(36, 6, ART.hand, -1)) },
+    { id: 'feet', en: 'Feet', n: 'เท้า', pic: picSvg('-76 -72 152 137', at(-36, 0, ART.foot, -1) + at(36, 0, ART.foot)) },
+  ] },
+};
+/* modes: each run(stage, pack) returns a cleanup function */
+const MODES = {
+  tap: { name: ['Tap & hear', 'แตะแล้วฟัง'], run(st, pack) {
+    const heard = new Set(); let timer = 0, tall = null;
+    const move = (id, cls) => st.querySelectorAll(`[data-mv="${id}"]`).forEach(g => { g.setAttribute('class', 'mv'); void g.getBoundingClientRect(); g.setAttribute('class', 'mv ' + cls); });
+    function draw() {
+      const W = st.clientWidth - 16, H = st.clientHeight - 12, t = H > W, sc = pack.scene(t), k = Math.max(.1, Math.min(W / sc.w, H / sc.h));
+      if (t !== tall) {
+        tall = t;
+        st.innerHTML = `<div class="scene"><div class="kid"><svg viewBox="0 0 ${sc.w} ${sc.h}" aria-hidden="true">${sc.svg}</svg>${sc.zones.map(z => { const w = pack.words.find(o => o.id === z[0]); return `<button data-word="${w.id}" aria-label="${L(w.en, w.n)}" style="left:${z[1] / sc.w * 100}%;top:${z[2] / sc.h * 100}%;width:${z[3] / sc.w * 100}%;height:${z[4] / sc.h * 100}%"></button>`; }).join('')}</div></div>`;
+      }
+      const kid = st.querySelector('.kid'); kid.style.setProperty('--w', sc.w * k + 'px'); kid.style.setProperty('--h', sc.h * k + 'px');
+    }
+    const tap = e => {
+      e.preventDefault();
+      const btn = e.target.closest('[data-word]');
+      if (!btn) { boop(); move('head', 'go-head'); return; }
+      const i = pack.words.findIndex(o => o.id === btn.dataset.word), w = pack.words[i];
+      move(w.id, 'go-' + w.id); burst(e.clientX, e.clientY, 14); note(i); say(w.en + '!', w.n);
+      heard.add(w.id); clearTimeout(timer);
+      if (heard.size === pack.words.length) timer = setTimeout(() => { heard.clear(); party(st.querySelector('.kid')); say('Great job!', 'เก่งมาก'); }, 1500);
+    };
+    draw(); st.addEventListener('pointerdown', tap);
+    const ro = new ResizeObserver(draw); ro.observe(st);
+    say('Tap and listen!', 'แตะแล้วฟังนะ');
+    return () => { clearTimeout(timer); ro.disconnect(); st.removeEventListener('pointerdown', tap); };
+  } },
+};
+/* a pack is a game that starts with a small picture menu of its modes; it never gets its own home tile */
+const packGame = (id, p) => ({ id: 'pack-' + id, pack: true, pic: p.pic, name: p.name, c: p.c, bg: p.bg, mount(st) {
+  let stop = null;
+  st.innerHTML = `<div class="pmenu">${p.modes.map(m => `<button class="mode" data-m="${m}"><span class="six">${p.words.map(w => w.pic).join('')}</span><b>👆 ${esc(L(...MODES[m].name))}</b></button>`).join('')}</div>`;
+  say(p.name[0] + '!', p.name[1]);
+  st.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { st.innerHTML = ''; stop = MODES[b.dataset.m].run(st, p); }));
+  return () => { if (stop) stop(); };
+} });
+
 /* ---------- games: each mount(stage) returns a cleanup function ---------- */
 const GAMES = [
   { id: 'balloon', pic: '🎈', name: ['Balloons', 'ลูกโป่ง'], skill: ['Colors', 'เรียนสี · มือกับตา'], c: '#ff6b6b', bg: '#bfe9ff', mount(st) {
@@ -584,6 +681,7 @@ const GAMES = [
     if (pendingSong) { const s = songById(pendingSong); pendingSong = null; player(s); } else list();
     return () => stopSong();
   } },
+  ...Object.entries(PACKS).map(([id, p]) => packGame(id, p)),
 ];
 
 /* ---------- navigation ---------- */
@@ -611,10 +709,15 @@ function applyLang() {
   $('brkP').textContent = L('10 minutes of play. Time to run, sing or build blocks together! · เล่นมา 10 นาทีแล้ว ชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน', 'เล่นมา 10 นาทีแล้ว ลองชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน');
   $('brkHome').textContent = L('Hold: Home', 'กดค้าง: กลับหน้าแรก');
   $('brkGo').textContent = L('Hold: 10 more minutes', 'กดค้าง: เล่นต่ออีก 10 นาที');
-  const k = lang === 'en' ? 0 : 1;
-  $('grid').innerHTML = GAMES.map((g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name[k]}</b><small>${g.skill[k]}</small></button>`).join('');
+  renderGrid();
 }
-applyLang();
+/* 7 games + "this week": the plan's current theme, opening its pack, or its usual game while it has no pack */
+function renderGrid() {
+  const k = lang === 'en' ? 0 : 1, th = dayPlan(todayIndex()).th;
+  const tile = (g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name[k]}</b><small>${g.skill[k]}</small></button>`;
+  $('grid').innerHTML = GAMES.map((g, i) => g.pack ? '' : tile(g, i)).join('')
+    + tile({ c: '#5b4bd6', pic: th.e, name: ['This week', 'สัปดาห์นี้'], skill: [th.en, th.th] }, GAME_IDX(th.pack ? 'pack-' + th.pack : th.game));
+}
 $('lang').addEventListener('click', () => { lang = lang === 'en' ? 'th' : 'en'; try { localStorage.setItem('kids-lang', lang); } catch (e) {} applyLang(); });
 let cleanup = null, current = null;
 function open(i) {
@@ -629,7 +732,7 @@ function open(i) {
 function goHome() {
   if (cleanup) cleanup(); cleanup = null; current = null; stopSong();
   try { speechSynthesis.cancel(); } catch (e) {}
-  $('stage').innerHTML = ''; $('play').classList.remove('on'); $('home').classList.add('on');
+  $('stage').innerHTML = ''; $('play').classList.remove('on'); $('home').classList.add('on'); renderGrid();
 }
 $('grid').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) open(+t.dataset.i); });
 hold($('homeBtn'), 1000, goHome);
@@ -650,8 +753,8 @@ const THEMES = [
   { en: 'Numbers', th: 'ตัวเลข', e: '🔢', c: '#ff9a3c', game: 'count', song: 'buns',
     words: [['One', 'หนึ่ง'], ['Two', 'สอง'], ['Three', 'สาม'], ['Four', 'สี่'], ['Five', 'ห้า'], ['More', 'อีก']],
     acts: ['นับขั้นบันไดตอนขึ้นลง “One, two, three…”', 'นับนิ้วมือนิ้วเท้า แล้วจั๊กจี้ทีละนิ้ว', 'ใส่ลูกบอลลงตะกร้าทีละลูก นับดังๆ ด้วยกัน', 'ให้ลูกช่วยแจกช้อนตอนจัดโต๊ะ นับว่าแจกไปกี่คัน', 'ตบมือหรือกระโดดตามจำนวนที่บอก “Jump two times!”'] },
-  { en: 'My Body', th: 'ร่างกาย', e: '🙋', c: '#ff7ac3', game: 'paint', song: 'row',
-    words: [['Head', 'หัว'], ['Eyes', 'ตา'], ['Nose', 'จมูก'], ['Mouth', 'ปาก'], ['Hands', 'มือ'], ['Feet', 'เท้า']],
+  { en: 'My Body', th: 'ร่างกาย', e: '🙋', c: '#ff7ac3', game: 'paint', pack: 'body', song: 'row',
+    words: PACKS.body.words.map(w => [w.en, w.n]),
     acts: ['ยืนหน้ากระจก ชี้อวัยวะด้วยกัน “Touch your nose!”', 'จุ่มมือในสีสำหรับเด็กแล้วปั๊มลงกระดาษ นับนิ้วด้วยกัน', 'เล่นจับตามคำสั่ง: จับหัว จับเท้า จับท้อง ยิ่งเร็วยิ่งสนุก', 'อาบน้ำตุ๊กตา แล้วบอกชื่ออวัยวะที่ถู', 'วาดรอบตัวลูกบนกระดาษแผ่นใหญ่ แล้วช่วยกันเติมตา จมูก ปาก'] },
   { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'count', song: 'buns',
     words: [['Apple', 'แอปเปิล'], ['Banana', 'กล้วย'], ['Orange', 'ส้ม'], ['Mango', 'มะม่วง'], ['Watermelon', 'แตงโม'], ['Papaya', 'มะละกอ']],
@@ -752,7 +855,7 @@ function renderPlan() {
   $('pStart').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { store.set('plan-start', e.target.value); planDay = todayIndex(); renderPlan(); } });
 }
 function openPlan() { planDay = todayIndex(); renderPlan(); $('home').classList.remove('on'); $('plan').classList.add('on'); $('plan').scrollTop = 0; }
-function closePlan() { $('plan').classList.remove('on'); $('home').classList.add('on'); }
+function closePlan() { $('plan').classList.remove('on'); $('home').classList.add('on'); renderGrid(); }
 $('planBtn').addEventListener('click', openPlan);
 
 /* ---------- break reminder every 10 minutes of play ---------- */
@@ -767,6 +870,9 @@ setInterval(() => {
 }, 1000);
 hold($('brkGo'), 1200, () => { playedMs = 0; $('brk').classList.remove('on'); });
 hold($('brkHome'), 1200, () => { playedMs = 0; $('brk').classList.remove('on'); goHome(); });
+
+applyLang();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !current) renderGrid(); }); // a new day may be a new week
 
 /* keep the open game across page updates */
 const start = d => { if (d && typeof d.played === 'number') playedMs = d.played; const i = GAMES.findIndex(g => g.id === d?.game); if (i >= 0) open(i); };

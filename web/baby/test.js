@@ -45,6 +45,29 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     const p = await open('plan games', 390, 844), seen = new Set();
     for (let w = 0; w < 13; w++) { await p.tap('#planBtn'); await p.locator(`.wk[data-w="${w}"]`).tap(); const id = await p.getAttribute('[data-game]', 'data-game'); if (seen.has(id)) { await p.tap('#planBack'); continue; } seen.add(id); await p.tap('[data-game]'); await mash(p, `plan game ${id}`); }
   }));
+  for (const [size, w, h] of [['portrait', 360, 640], ['landscape', 844, 390]]) jobs.push(guard(`this week ${size}`, async () => { // the 8th tile follows the plan; every pack menu, mode and word works
+    const p = await open(`this week ${size}`, w, h); let packs = 0;
+    for (let k = 0; k < 13; k++) {
+      await p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() - k * 7); localStorage.setItem('kids-plan-start', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); }, k);
+      await p.reload(); await p.waitForSelector('.tile'); const tile = p.locator('.tile').last(), name = `${size} week ${k + 1} ${await tile.locator('small').textContent()}`;
+      await tile.tap(); await p.waitForTimeout(200); ok(await p.$eval('#stage', s => s.childElementCount > 0 || !!document.querySelector('#cap').textContent), `${name}: this week opens nothing`);
+      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++; await mash(p, name);
+      for (let m = 0; m < modes; m++) {
+        await tile.tap(); await p.locator('.pmenu .mode').nth(m).tap(); await p.waitForTimeout(200);
+        const words = await p.$$eval('#stage [data-word]', a => a.map(e => { // a point of each word that a finger can really reach
+          const r = e.getBoundingClientRect(), t = { label: e.getAttribute('aria-label'), w: r.width, h: r.height };
+          for (const fy of [.5, .1, .9]) for (const fx of [.5, .2, .8]) { const x = r.x + r.width * fx, y = r.y + r.height * fy; if (t.x === undefined && document.elementFromPoint(x, y) === e) Object.assign(t, { x, y }); } return t; }));
+        for (const t of words) {
+          ok(t.w >= 48 && t.h >= 48, `${name} mode ${m + 1}: ${t.label} is under 48px`);
+          if (t.x === undefined) { fails.push(`${name} mode ${m + 1}: ${t.label} is covered`); continue; }
+          if (m === 0) { await p.touchscreen.tap(t.x, t.y); ok((await p.textContent('#cap')).startsWith(t.label), `${name}: tapping ${t.label} does not say it`); }
+        }
+        ok(m > 0 || new Set(words.map(t => t.label)).size === 6, `${name}: tap & hear needs six words`);
+        await mash(p, `${name} mode ${m + 1}`);
+      }
+    }
+    ok(packs > 0, `${size}: no theme pack opened`);
+  }));
   jobs.push(guard('language', async () => {
     const p = await open('language', 390, 844), en = await p.textContent('#t1'); await p.tap('#lang'); ok(await p.textContent('#t1') !== en, 'language: toggle does nothing');
     await p.reload(); await p.waitForSelector('.tile'); ok(await p.textContent('#t1') !== en, 'language: choice not remembered'); await p.locator('.tile').nth(1).tap(); await mash(p, 'Thai mode');

@@ -6,7 +6,7 @@ One item per run, top to bottom. Rules: `ROUTINE.md`.
 _(nothing yet)_
 
 ## Foundation
-- [ ] **Theme packs + "this week" tile.** 13 themes exist in the 365-day plan, but only 5 have their own game (colors, animals, shapes, numbers, music). Add a `PACKS` data structure (six words: en, th, picture) and a small menu for one theme's games. Add an 8th home tile that opens the pack for the current plan week, or that week's existing game when there is no pack. First mode: **tap & hear**, with the *My Body* pack (head, eyes, nose, mouth, hands, feet; a friendly drawn child whose parts can be tapped).
+- [x] **Theme packs + "this week" tile.** 13 themes exist in the 365-day plan, but only 5 have their own game (colors, animals, shapes, numbers, music). Add a `PACKS` data structure (six words: en, th, picture) and a small menu for one theme's games. Add an 8th home tile that opens the pack for the current plan week, or that week's existing game when there is no pack. First mode: **tap & hear**, with the *My Body* pack (head, eyes, nose, mouth, hands, feet; a friendly drawn child whose parts can be tapped).
 
 ## Theme by theme, in the order the plan reaches them
 Each theme: pack + tap & hear, then "find it", then one playful game. The last one also points the plan's theme at the new pack.

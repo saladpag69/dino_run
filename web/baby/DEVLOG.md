@@ -1,5 +1,15 @@
 # Little Learners devlog
 
+## 2026-12-26 (first improvement): theme packs, "this week" tile, My Body tap & hear
+- New 8th home tile "This week / สัปดาห์นี้": follows the plan's current theme. Opens the theme's pack, or its usual game while it has no pack.
+- `PACKS` (six words: en, Thai, picture), `MODES` and a picture menu. A pack is a `GAMES` entry with `pack: true`, so it never gets its own home tile.
+- My Body: a drawn child whose head, eyes, nose, mouth, hands and feet move and say their name. Stands on tall screens, sits on wide ones. All six heard = small celebration.
+- The plan's start date is now saved on the first visit to home (before: on the first visit to the plan), because the tile needs it.
+- My Body shows on the tile only in its plan week (week 5, then every 13 weeks). The plan's own game button still opens Painting that week; linking it is the peekaboo item.
+- Wide screens: home shows 4 tiles per row.
+- Tested: full gate, plus new checks for the tile in all 13 theme weeks and every pack word (reachable, 48px or more, says its name). Screenshots at 360x640, 844x390, 667x320 and rotation; the child also at 768x1024 (sizes only).
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-26: into the repository, with a release gate
 - Source moved to `web/baby/index.html` (identical to the live page; until now it existed only on gh-pages).
 - `test.js`: every home tile and every plan game in portrait and landscape, rapid tapping, hold-to-exit, tap target size, 365 plan days, both languages, no outside requests.
