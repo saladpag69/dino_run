@@ -3,7 +3,7 @@
 One item per run, top to bottom. Rules: `ROUTINE.md`.
 
 ## Reported by the family (always first)
-_(nothing yet)_
+- [ ] **Painting: red and yellow cannot be reached on narrow phones (360px wide).** `.pal` is centred and overflows, so its left end is cut off and cannot be scrolled to. Make every colour and "Clear" visible or reachable at 360x640, and add a gate check that every button inside each game's stage can be reached.
 
 ## Foundation
 - [x] **Theme packs + "this week" tile.** 13 themes exist in the 365-day plan, but only 5 have their own game (colors, animals, shapes, numbers, music). Add a `PACKS` data structure (six words: en, th, picture) and a small menu for one theme's games. Add an 8th home tile that opens the pack for the current plan week, or that week's existing game when there is no pack. First mode: **tap & hear**, with the *My Body* pack (head, eyes, nose, mouth, hands, feet; a friendly drawn child whose parts can be tapped).
