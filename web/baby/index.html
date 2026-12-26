@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Little Learners · เกมหนูน้อย</title>
+<meta name="claude:search" content="ชุดเกมฝึกสมองสำหรับเด็กเล็ก 2 ขวบ 6 เกมในหน้าเดียว: เป่าลูกโป่งเรียนสี เสียงสัตว์ จับคู่รูปทรง นับเลข 1-5 เปิดการ์ดจับคู่ และระบายสีด้วยนิ้ว ปุ่มใหญ่ สีสดใส ไม่มีแพ้ ไม่จับเวลา มีเสียงพูดภาษาอังกฤษหรือไทย คำศัพท์อังกฤษตัวใหญ่พร้อมคำแปลไทย และตัวเตือนพักสายตา English learning games for toddlers: colors, animals, shapes, counting 1-5, memory, finger painting and public-domain nursery songs, plus a 365-day caregiver activity plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sun:#ffd23f;--sky:#4cc9f0;--coral:#ff6b6b;--ink:#2b2140;--card:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--sun);color:var(--ink);font:17px/1.4 Mali,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* home */
+#home{background:var(--sun);overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+#home header{display:flex;align-items:center;gap:12px;max-width:1100px;width:100%;margin:0 auto 14px}
+#home h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;flex:1}
+#fs,#lang{background:#fff8;border-radius:999px;padding:10px 18px;min-height:44px;font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1100px;width:100%;margin:0 auto}
+.tile{background:var(--c);border-radius:28px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 #0002;transition:transform .12s}
+.tile:active{transform:scale(.96) translateY(3px);box-shadow:0 3px 0 #0002}
+.tile .pic{font-size:clamp(56px,10vw,76px);line-height:1.1}
+.tile b{font-size:24px;color:#fff;text-shadow:0 2px 0 #0003}
+.tile small{font-size:14px;color:#fff;opacity:.95}
+@media(min-width:640px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#tips{max-width:1100px;margin:18px auto 0;background:#fff7;border-radius:20px;padding:14px 18px;font-size:15px}
+#tips b{display:block;font-size:17px;margin-bottom:4px}
+
+/* game frame */
+#play{background:var(--bg,#bfe9ff)}
+#bar{display:flex;align-items:center;gap:12px;padding:10px max(12px,env(safe-area-inset-left));position:relative;z-index:5}
+#homeBtn{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--coral) calc(var(--p,0)*1turn),#fff 0);display:grid;place-items:center;box-shadow:0 4px 0 #0002;flex:none}
+#homeBtn span{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}
+#holdHint{font-size:13px;opacity:.7;max-width:9em;line-height:1.2}
+#cap .sub{display:block;font-size:.42em;font-weight:500;opacity:.75;line-height:1.2}
+#cap{flex:1;text-align:center;font-size:clamp(28px,5.5vw,48px);font-weight:700;min-height:1.3em;line-height:1.1;color:var(--ink);text-shadow:0 2px 0 #fff8}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+/* balloons */
+.balloon{position:absolute;left:0;top:0;width:clamp(90px,16vmin,140px);touch-action:none}
+.balloon svg{width:100%;display:block;filter:drop-shadow(0 6px 4px #0002)}
+
+/* animals */
+.agrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 14px 16px}
+.animal{background:#fff;border-radius:26px;font-size:clamp(48px,13vmin,110px);display:grid;place-items:center;box-shadow:0 5px 0 #0002}
+.bounce{animation:bounce .6s}
+@keyframes bounce{30%{transform:scale(1.18) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}}
+
+/* shapes & counting & memory shared */
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 14px 18px}
+.row{display:flex;gap:clamp(12px,4vw,40px);flex-wrap:wrap;justify-content:center}
+.target svg{width:clamp(120px,30vmin,220px);height:auto;display:block;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.choice{background:#fff8;border-radius:28px;padding:12px}
+.choice svg{width:clamp(96px,22vmin,170px);height:auto;display:block}
+.wobble{animation:wobble .45s}
+@keyframes wobble{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.fruit{position:relative;font-size:clamp(60px,15vmin,120px);background:none;line-height:1;padding:6px;transition:transform .2s}
+.fruit.done{transform:scale(.85)}
+.fruit .n{position:absolute;right:-4px;top:-4px;width:1.7em;height:1.7em;border-radius:50%;background:var(--coral);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 0 #0003}
+.big{font-size:clamp(60px,14vmin,110px);font-weight:700;line-height:1;color:var(--coral);text-shadow:0 4px 0 #fff}
+.mgrid{display:grid;gap:14px;grid-template-columns:repeat(var(--cols),minmax(0,clamp(100px,24vmin,170px)))}
+.card{aspect-ratio:3/4;border-radius:22px;perspective:600px;background:none;padding:0}
+.card i{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d;font-style:normal}
+.card.up i{transform:rotateY(180deg)}
+.card i::before,.card i span{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 5px 0 #0002}
+.card i::before{content:'?';background:var(--coral);color:#fff;font-size:48px;font-weight:700}
+.card i span{background:#fff;transform:rotateY(180deg);font-size:clamp(48px,12vmin,90px)}
+.card.got i span{background:#e7ffd9}
+
+/* paint */
+#paintCv{position:absolute;left:0;top:0;width:100%;height:calc(100% - 92px);display:block;background:#fff;border-radius:22px 22px 0 0;touch-action:none}
+.pal{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;background:#fff}
+.dot{width:58px;height:58px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 4px 0 #0002;border:5px solid #fff}
+.dot.sel{border-color:var(--ink);transform:scale(1.1)}
+.dot.rain{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
+.clear{height:58px;padding:0 18px;border-radius:29px;background:var(--ink);color:#fff;flex:none;font-size:18px}
+
+/* break */
+#brk{position:fixed;inset:0;background:#2b2140ee;color:#fff;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#brk.on{display:flex}
+#brk .moon{font-size:96px}
+#brk h2{font-size:clamp(30px,6vw,46px);margin:0;line-height:1.1}
+#brk p{margin:0;max-width:30em;opacity:.9}
+#brk .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#brk button{min-height:56px;padding:0 24px;border-radius:28px;font-size:18px;background:conic-gradient(var(--sun) calc(var(--p,0)*1turn),#fff 0);color:var(--ink)}
+
+/* plan button on home */
+#iceLink{display:flex;align-items:center;gap:14px;max-width:1100px;width:100%;margin:14px auto 0;background:#ff5d8f;color:#fff;border-radius:24px;padding:16px 20px;text-decoration:none;box-shadow:0 6px 0 #0003}
+#iceLink .pic{font-size:44px;line-height:1}#iceLink b{display:block;font-size:22px}#iceLink small{font-size:14px;opacity:.9}
+#iceLink:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#planBtn{display:flex;align-items:center;gap:14px;max-width:1100px;width:100%;margin:14px auto 0;background:var(--ink);color:#fff;border-radius:24px;padding:16px 20px;text-align:start;box-shadow:0 6px 0 #0003}
+#planBtn .pic{font-size:44px;line-height:1}
+#planBtn b{display:block;font-size:22px}
+#planBtn small{font-size:14px;opacity:.85}
+
+/* songs */
+.slist{position:absolute;inset:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:10px 14px 18px;align-content:start}
+.song{background:#fff;border-radius:24px;padding:14px;display:flex;align-items:center;gap:12px;text-align:start;box-shadow:0 5px 0 #0002;min-height:84px}
+.song span{font-size:44px;line-height:1}
+.song b{display:block;font-size:19px;line-height:1.15}
+.song small{display:block;font-size:13px;opacity:.7;margin-top:2px}
+.player{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:6px 14px 16px}
+@media(max-width:640px){.player{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
+.dancer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.dancer .who{font-size:clamp(80px,22vmin,170px);line-height:1}
+.dancer.go .who{animation:dance .5s infinite alternate ease-in-out}
+@keyframes dance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-14px)}}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pbtns button{min-height:56px;padding:0 20px;border-radius:28px;background:#fff;font-size:18px;box-shadow:0 4px 0 #0002}
+.lyr{overflow-y:auto;background:#fff9;border-radius:24px;padding:12px 16px}
+.lyr p{margin:4px 0;padding:6px 10px;border-radius:14px;font-size:clamp(18px,3.2vw,26px);line-height:1.25;transition:background .2s}
+.lyr p.on{background:var(--sun);font-weight:700}
+
+/* plan */
+#plan{background:#fff8e6;overflow-y:auto}
+.pw{max-width:900px;width:100%;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px}
+.ptop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptop h2{flex:1;margin:0;font-size:clamp(26px,5vw,38px);line-height:1.1}
+.pb{min-height:48px;padding:0 18px;border-radius:24px;background:#fff;font-size:16px;box-shadow:0 3px 0 #0002}
+.pb.dark{background:var(--ink);color:#fff}
+.theme{margin:14px 0 10px;background:var(--tc);color:#fff;border-radius:24px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.theme .pic{font-size:52px;line-height:1}
+.theme b{display:block;font-size:24px;line-height:1.15}
+.theme small{font-size:15px;opacity:.95}
+.dnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.dnav .when{text-align:center;flex:1;font-size:15px}
+.dnav .when b{display:block;font-size:20px}
+.items{display:flex;flex-direction:column;gap:10px}
+.it{background:#fff;border-radius:20px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 3px 0 #0001}
+.it .ic{font-size:32px;line-height:1}
+.it h4{margin:0;font-size:14px;opacity:.65;font-weight:500}
+.it p{margin:2px 0 0;font-size:17px;line-height:1.4}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.it .acts button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--sun);font-size:15px}
+.chk{width:48px;height:48px;border-radius:50%;background:#f1ecdf;font-size:24px;display:grid;place-items:center}
+.it.done{opacity:.6}
+.it.done .chk{background:#3ccf6e;color:#fff}
+.safe{margin:16px 0;background:#ffe3e3;border-radius:20px;padding:12px 16px;font-size:15px}
+.safe b{display:block;font-size:16px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
+.wk{background:#fff;border-radius:14px;padding:6px 2px;font-size:12px;line-height:1.2;box-shadow:0 2px 0 #0001}
+.wk span{display:block;font-size:26px}
+.wk.now{outline:3px solid var(--ink)}
+.pset{margin-top:16px;background:#fff;border-radius:20px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.pset input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid #ddd}
+.ph3{margin:22px 0 4px;font-size:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <header>
+    <h1 id="t1"></h1>
+    <button id="lang"></button>
+    <button id="fs"></button>
+  </header>
+  <div id="grid"></div>
+  <a id="iceLink" href="https://saladpag69.github.io/dino_run/icecream/"><span class="pic">🍦</span><span><b>วิ่งไล่รถไอติม! · Ice Cream Chase</b><small>เกมวิ่ง 3 มิติ สำหรับเด็กโต (4 ขวบขึ้นไป) · ผู้ใหญ่ช่วยเล่นได้</small></span></a>
+  <button id="planBtn"><span class="pic">📅</span><span><b>แผนกิจกรรม 365 วัน</b><small>สำหรับคนเลี้ยง: วันนี้ทำอะไรดี กิจกรรม เพลง คำศัพท์ และเกม</small></span></button>
+  <div id="tips"></div>
+</section>
+
+<section id="play" class="screen">
+  <div id="bar">
+    <button id="homeBtn" aria-label="กดค้างเพื่อกลับหน้าแรก"><span><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#2b2140"/></svg></span></button>
+    <div id="holdHint"></div>
+    <div id="cap"></div>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<section id="plan" class="screen"><div class="pw" id="planBody"></div></section>
+
+<div id="brk">
+  <div class="moon">🌙</div>
+  <h2 id="brkT"></h2>
+  <p id="brkP"></p>
+  <div class="acts">
+    <button id="brkHome"></button>
+    <button id="brkGo"></button>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const store = { get: k => { try { return localStorage.getItem('kids-' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('kids-' + k, v); } catch (e) {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- sound ---------- */
+let ac = null;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  return ac;
+}
+function tone(f, dur = .18, type = 'sine', vol = .25, delay = 0, f2) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const pop = () => { tone(900, .12, 'triangle', .3, 0, 120); };
+const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'sine', .22, i * .11));
+const boop = () => tone(260, .2, 'sine', .15, 0, 200);
+const note = i => tone([523, 587, 659, 784, 880, 1047, 1175][i % 7], .25, 'triangle', .2);
+
+/* ---------- language + speech ---------- */
+let lang = 'en';
+try { lang = localStorage.getItem('kids-lang') || 'en'; } catch (e) {}
+const L = (en, th) => lang === 'en' ? en : th;
+let voices = { en: null, th: null };
+function findVoice() {
+  try {
+    const v = speechSynthesis.getVoices();
+    voices.en = v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+    voices.th = v.find(x => /^th/i.test(x.lang)) || null;
+  } catch (e) {}
+}
+try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* en: English text, th: Thai text. Shows the chosen language big and the other small. */
+function say(en, th) {
+  const main = lang === 'en' ? en : th, sub = lang === 'en' ? th : en;
+  $('cap').innerHTML = esc(main) + (sub ? `<span class="sub">${esc(sub)}</span>` : '');
+  const voice = voices[lang]; if (!voice) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(main); u.voice = voice; u.lang = voice.lang; u.rate = lang === 'en' ? .8 : .85; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* ---------- confetti ---------- */
+const fx = $('fx'), fc = fx.getContext('2d'); let parts = [], fxOn = false;
+function sizeFx() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+sizeFx(); addEventListener('resize', sizeFx);
+const CONF = ['#ff4d4d', '#ffd23f', '#3ccf6e', '#3aa8ff', '#a66bff', '#ff7ac3', '#ff9a3c'];
+function burst(x, y, n = 30, color) {
+  for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), s = rnd(150, 520); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 200, r: rnd(5, 11), c: color || pick(CONF), life: 1 }); }
+  if (!fxOn) { fxOn = true; last = performance.now(); requestAnimationFrame(fxLoop); }
+}
+let last = 0;
+function fxLoop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const d = devicePixelRatio; fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => (p.life -= dt * .9) > 0);
+  for (const p of parts) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; fc.globalAlpha = Math.max(0, p.life); fc.fillStyle = p.c; fc.beginPath(); fc.arc(p.x * d, p.y * d, p.r * d, 0, 7); fc.fill(); }
+  fc.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxOn = false; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+const party = el => { const [x, y] = center(el); burst(x, y, 50); chime(); };
+
+/* ---------- hold-to-press (keeps toddlers from leaving by accident) ---------- */
+function hold(el, ms, fn) {
+  let raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); el.style.setProperty('--p', 0); };
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); const start = performance.now();
+    const step = now => { const p = Math.min(1, (now - start) / ms); el.style.setProperty('--p', p); if (p >= 1) { stop(); fn(); } else raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, stop));
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+
+/* ---------- shapes ---------- */
+const SHAPES = [
+  { en: 'Circle', n: 'วงกลม', d: '<circle cx="50" cy="50" r="42"/>' },
+  { en: 'Square', n: 'สี่เหลี่ยม', d: '<rect x="10" y="10" width="80" height="80" rx="8"/>' },
+  { en: 'Triangle', n: 'สามเหลี่ยม', d: '<path d="M50 8 94 88H6z"/>' },
+  { en: 'Star', n: 'ดาว', d: '<path d="M50 5l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 36l30-3z"/>' },
+  { en: 'Heart', n: 'หัวใจ', d: '<path d="M50 90S8 62 8 34C8 18 20 8 33 8c8 0 14 4 17 10 3-6 9-10 17-10 13 0 25 10 25 26 0 28-42 56-42 56z"/>' },
+];
+const shapeSvg = (s, fill, stroke) => `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="${stroke || 'none'}" stroke-width="5" stroke-dasharray="${stroke ? '10 7' : ''}" stroke-linejoin="round">${s.d}</g></svg>`;
+
+const COLORS = [
+  { en: 'Red', n: 'สีแดง', c: '#ff4d4d' }, { en: 'Yellow', n: 'สีเหลือง', c: '#ffc61a' }, { en: 'Green', n: 'สีเขียว', c: '#3ccf6e' },
+  { en: 'Blue', n: 'สีฟ้า', c: '#3aa8ff' }, { en: 'Purple', n: 'สีม่วง', c: '#a66bff' }, { en: 'Orange', n: 'สีส้ม', c: '#ff9a3c' }, { en: 'Pink', n: 'สีชมพู', c: '#ff7ac3' },
+];
+const ANIMALS = [
+  { e: '🐶', en: 'Dog', es: 'Woof woof!', n: 'หมา', s: 'โฮ่ง โฮ่ง' }, { e: '🐱', en: 'Cat', es: 'Meow!', n: 'แมว', s: 'เหมียว เหมียว' },
+  { e: '🐮', en: 'Cow', es: 'Moo!', n: 'วัว', s: 'มอ มอ' }, { e: '🐷', en: 'Pig', es: 'Oink oink!', n: 'หมู', s: 'อู๊ด อู๊ด' },
+  { e: '🐔', en: 'Chicken', es: 'Cluck cluck!', n: 'ไก่', s: 'กุ๊ก กุ๊ก' }, { e: '🦆', en: 'Duck', es: 'Quack quack!', n: 'เป็ด', s: 'ก้าบ ก้าบ' },
+  { e: '🐘', en: 'Elephant', es: 'Pawoo!', n: 'ช้าง', s: 'แปร๊น' }, { e: '🐸', en: 'Frog', es: 'Ribbit!', n: 'กบ', s: 'อ๊บ อ๊บ' },
+  { e: '🐑', en: 'Sheep', es: 'Baa baa!', n: 'แกะ', s: 'แบ๊ แบ๊' },
+];
+const NUM = ['หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า'];
+const NUM_EN = ['One', 'Two', 'Three', 'Four', 'Five'];
+const FRUIT = [
+  { e: '🍎', en: 'apple', ens: 'apples', n: 'แอปเปิล' }, { e: '🍌', en: 'banana', ens: 'bananas', n: 'กล้วย' },
+  { e: '🍊', en: 'orange', ens: 'oranges', n: 'ส้ม' }, { e: '🍓', en: 'strawberry', ens: 'strawberries', n: 'สตรอว์เบอร์รี' },
+  { e: '🍉', en: 'watermelon', ens: 'watermelons', n: 'แตงโม' },
+];
+const cap1 = t => t[0].toUpperCase() + t.slice(1);
+
+/* ---------- public-domain nursery songs (traditional, no copyright) ---------- */
+const FARM = [['cow', 'moo', '🐮'], ['pig', 'oink', '🐷'], ['duck', 'quack', '🦆'], ['sheep', 'baa', '🐑'], ['dog', 'woof', '🐶']];
+let farmStart = 0;
+const SONGS = [
+  { id: 'twinkle', e: '⭐', en: 'Twinkle, Twinkle, Little Star', th: 'ดาวดวงน้อย', lines: () => [
+    ['Twinkle, twinkle, little star', 'C4 C4 G4 G4 A4 A4 G4:2'], ['How I wonder what you are', 'F4 F4 E4 E4 D4 D4 C4:2'],
+    ['Up above the world so high', 'G4 G4 F4 F4 E4 E4 D4:2'], ['Like a diamond in the sky', 'G4 G4 F4 F4 E4 E4 D4:2'],
+    ['Twinkle, twinkle, little star', 'C4 C4 G4 G4 A4 A4 G4:2'], ['How I wonder what you are', 'F4 F4 E4 E4 D4 D4 C4:2']] },
+  { id: 'abc', e: '🔤', en: 'The Alphabet Song', th: 'เพลง A B C', lines: () => [
+    ['A B C D E F G', 'C4 C4 G4 G4 A4 A4 G4:2'], ['H I J K L-M-N-O P', 'F4 F4 E4 E4 D4:.5 D4:.5 D4:.5 D4:.5 C4:2'],
+    ['Q R S, T U V', 'G4 G4 F4:2 E4 E4 D4:2'], ['W, X, Y and Z', 'G4 G4 G4 F4 E4 E4 D4:2'],
+    ['Now I know my A B C’s', 'C4 C4 G4 G4 A4 A4 G4:2'], ['Next time won’t you sing with me', 'F4 F4 E4 E4 D4 D4 C4:2']] },
+  { id: 'oldmac', e: '🐮', en: 'Old MacDonald Had a Farm', th: 'ลุงแมคโดนัลด์มีฟาร์ม', lines: () => {
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const [an, s] = FARM[(farmStart + k) % FARM.length];
+      out.push(['Old MacDonald had a farm', 'C4 C4 C4 G3 A3 A3 G3:2'], ['E-I-E-I-O!', 'E4 E4 D4 D4 C4:3'],
+        [`And on that farm he had a ${an}`, 'G3 C4 C4 C4 G3 A3 A3 G3:2'], ['E-I-E-I-O!', 'E4 E4 D4 D4 C4:3'],
+        [`With a ${s} ${s} here`, 'G3:.5 G3:.5 C4 C4 C4:2'], [`And a ${s} ${s} there`, 'G3:.5 G3:.5 C4 C4 C4:2'],
+        [`Here a ${s}, there a ${s}`, 'C4:.5 C4:.5 C4 C4:.5 C4:.5 C4'], [`Everywhere a ${s} ${s}`, 'C4:.5 C4:.5 C4:.5 C4:.5 C4 C4'],
+        ['Old MacDonald had a farm', 'C4 C4 C4 G3 A3 A3 G3:2'], ['E-I-E-I-O!', 'E4 E4 D4 D4 C4:3']);
+    }
+    farmStart = (farmStart + 3) % FARM.length;
+    return out;
+  } },
+  { id: 'mary', e: '🐑', en: 'Mary Had a Little Lamb', th: 'แมรี่มีลูกแกะ', lines: () => [
+    ['Mary had a little lamb', 'E4 D4 C4 D4 E4 E4 E4:2'], ['Little lamb, little lamb', 'D4 D4 D4:2 E4 G4 G4:2'],
+    ['Mary had a little lamb, its', 'E4 D4 C4 D4 E4 E4 E4 E4'], ['fleece was white as snow', 'D4 D4 E4 D4 C4:4'],
+    ['And everywhere that Mary went', 'E4 D4 C4 D4 E4 E4 E4:2'], ['Mary went, Mary went', 'D4 D4 D4:2 E4 G4 G4:2'],
+    ['Everywhere that Mary went, the', 'E4 D4 C4 D4 E4 E4 E4 E4'], ['lamb was sure to go', 'D4 D4 E4 D4 C4:4']] },
+  { id: 'row', e: '🚣', en: 'Row, Row, Row Your Boat', th: 'พายเรือ พายเรือ', lines: () => {
+    const v = [['Row, row, row your boat', 'C4:1.5 C4:1.5 C4 D4:.5 E4:1.5'], ['Gently down the stream', 'E4 D4:.5 E4 F4:.5 G4:3'],
+      ['Merrily, merrily, merrily, merrily', 'C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5'],
+      ['Life is but a dream', 'G4 F4:.5 E4 D4:.5 C4:3']];
+    return [...v, ...v];
+  } },
+  { id: 'sleep', e: '🔔', en: 'Are You Sleeping?', th: 'หลับอยู่หรือเปล่า', lines: () => [
+    ['Are you sleeping, are you sleeping', 'C4 D4 E4 C4 C4 D4 E4 C4'], ['Brother John, Brother John?', 'E4 F4 G4:2 E4 F4 G4:2'],
+    ['Morning bells are ringing, morning bells are ringing', 'G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4'],
+    ['Ding, dang, dong. Ding, dang, dong.', 'C4 G3 C4:2 C4 G3 C4:2']] },
+  { id: 'london', e: '🌉', en: 'London Bridge', th: 'สะพานลอนดอน', lines: () => {
+    const v = (a) => [[`London Bridge is ${a}`, 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2'], [`${cap1(a.split(' ')[0])} down, ${a.split(' ')[0]} down`, 'D4 E4 F4:2 E4 F4 G4:2'],
+      [`London Bridge is ${a}`, 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2'], ['My fair lady', 'D4:2 G4:2 E4 C4:3']];
+    return [...v('falling down'), ...v('falling down')];
+  } },
+  { id: 'buns', e: '🥯', en: 'Hot Cross Buns', th: 'ขนมปังร้อนๆ', lines: () => {
+    const v = [['Hot cross buns! Hot cross buns!', 'E4 D4 C4:2 E4 D4 C4:2'], ['One a penny, two a penny', 'C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5'], ['Hot cross buns!', 'E4 D4 C4:2']];
+    return [...v, ...v];
+  } },
+  { id: 'spider', e: '🕷️', en: 'Itsy Bitsy Spider', th: 'แมงมุมตัวน้อย', lines: () => [
+    ['The itsy bitsy spider', 'G3 C4 C4 C4 D4 E4 E4'], ['climbed up the water spout', 'E4 D4 C4 D4 E4 C4:2'],
+    ['Down came the rain', 'E4:1.5 E4:.5 F4 G4:2'], ['and washed the spider out', 'G4 F4 E4 F4 G4 E4:2'],
+    ['Out came the sun', 'C4:1.5 C4:.5 D4 E4:2'], ['and dried up all the rain', 'E4 D4 C4 D4 E4 C4:2'],
+    ['And the itsy bitsy spider', 'G3:.5 G3:.5 C4 C4 C4 D4 E4 E4'], ['climbed up the spout again', 'E4 D4 C4 D4 E4 C4:2']] },
+];
+const songById = id => SONGS.find(x => x.id === id) || SONGS[0];
+function noteFreq(n) {
+  const m = /^([A-G])(#?)(\d)$/.exec(n); if (!m) return 0;
+  const semi = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
+  return 440 * 2 ** ((12 * (+m[3] + 1) + semi - 69) / 12);
+}
+let playing = null;
+function stopSong() {
+  if (!playing) return;
+  playing.timers.forEach(clearTimeout);
+  try { playing.master.disconnect(); } catch (e) {}
+  playing = null;
+}
+function playSong(song, onLine, onEnd) {
+  stopSong();
+  const a = audio(); if (!a) { if (onEnd) onEnd(); return; }
+  const master = a.createGain(); master.gain.value = .9; master.connect(a.destination);
+  const beat = .5, timers = []; let t = a.currentTime + .2;
+  const voice = (f, at, d) => {
+    const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.3, at + .02);
+    g.gain.exponentialRampToValueAtTime(.1, at + d * .8); g.gain.linearRampToValueAtTime(0, at + d * .97);
+    o.connect(g).connect(master); o.start(at); o.stop(at + d);
+  };
+  const thump = at => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(50, at + .12); g.gain.setValueAtTime(.25, at); g.gain.exponentialRampToValueAtTime(.001, at + .14); o.connect(g).connect(master); o.start(at); o.stop(at + .15); };
+  song.lines().forEach((ln, i) => {
+    timers.push(setTimeout(() => onLine(i), Math.max(0, (t - a.currentTime) * 1000)));
+    let b = 0;
+    for (const tok of ln[1].split(/\s+/)) {
+      const [n, dur] = tok.split(':'); const d = (dur ? parseFloat(dur) : 1) * beat;
+      if (Math.abs(b - Math.round(b)) < .01) thump(t);
+      if (n !== 'R') voice(noteFreq(n), t, d);
+      t += d; b += d / beat;
+    }
+    t += beat * .5;
+  });
+  timers.push(setTimeout(() => { playing = null; if (onEnd) onEnd(); }, (t - a.currentTime) * 1000));
+  playing = { master, timers };
+}
+let pendingSong = null;
+
+/* ---------- games: each mount(stage) returns a cleanup function ---------- */
+const GAMES = [
+  { id: 'balloon', pic: '🎈', name: ['Balloons', 'ลูกโป่ง'], skill: ['Colors', 'เรียนสี · มือกับตา'], c: '#ff6b6b', bg: '#bfe9ff', mount(st) {
+    let list = [], raf = 0, lastT = performance.now(), spawnT = 0;
+    function spawn() {
+      const col = pick(COLORS), el = document.createElement('div');
+      el.className = 'balloon';
+      el.innerHTML = `<svg viewBox="0 0 100 135"><path d="M50 4C80 4 96 28 96 52c0 29-25 49-46 51C29 101 4 81 4 52 4 28 20 4 50 4z" fill="${col.c}"/><path d="M44 102h12l-6 9z" fill="${col.c}"/><path d="M50 111q-7 10 2 22" stroke="#0005" fill="none" stroke-width="2"/><ellipse cx="32" cy="34" rx="9" ry="15" fill="#fff7"/></svg>`;
+      st.appendChild(el);
+      const w = el.offsetWidth || 110;
+      const b = { el, col, x: rnd(0, Math.max(1, st.clientWidth - w)), y: st.clientHeight + 20, v: rnd(45, 85), sway: rnd(0, 6) };
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (b.dead) return; b.dead = true;
+        const [x, y] = center(el); burst(x, y, 34, col.c); pop(); say(col.en, col.n);
+        el.remove(); list = list.filter(o => o !== b);
+      });
+      list.push(b);
+    }
+    function loop(now) {
+      const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; spawnT -= dt;
+      if (spawnT <= 0 && list.length < 6) { spawn(); spawnT = rnd(.7, 1.3); }
+      for (const b of list) { b.y -= b.v * dt; b.sway += dt; b.el.style.transform = `translate(${b.x + Math.sin(b.sway * 1.4) * 12}px,${b.y}px)`; }
+      list = list.filter(b => { if (b.y < -200) { b.el.remove(); return false; } return true; });
+      raf = requestAnimationFrame(loop);
+    }
+    say('Pop the balloons!', 'แตะลูกโป่งเลย');
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  } },
+
+  { id: 'animal', pic: '🐮', name: ['Animals', 'เสียงสัตว์'], skill: ['Words · Listening', 'คำศัพท์ · การฟัง'], c: '#3ccf6e', bg: '#d8f7c4', mount(st) {
+    st.innerHTML = `<div class="agrid">${ANIMALS.map((a, i) => `<button class="animal" data-i="${i}" aria-label="${a.en}">${a.e}</button>`).join('')}</div>`;
+    st.querySelectorAll('.animal').forEach(btn => btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); const a = ANIMALS[btn.dataset.i];
+      btn.classList.remove('bounce'); void btn.offsetWidth; btn.classList.add('bounce');
+      note(+btn.dataset.i); say(`${a.en}! ${a.es}`, `${a.n} ร้อง ${a.s}`);
+    }));
+    say('What does it say?', 'สัตว์ร้องว่าอะไรนะ');
+    return () => {};
+  } },
+
+  { id: 'shape', pic: '⭐', name: ['Shapes', 'จับคู่รูปทรง'], skill: ['Matching', 'รูปทรง · การสังเกต'], c: '#a66bff', bg: '#efe3ff', mount(st) {
+    // Difficulty adapts: 4 right in a row -> 3 choices; 2 misses in a round -> back to 2.
+    let n = Math.min(3, Math.max(2, +(store.get('shape-n') || 2))), streak = 0, timer = 0;
+    function round() {
+      let miss = 0;
+      const opts = shuffle(SHAPES).slice(0, n), ans = pick(opts), col = pick(COLORS);
+      st.innerHTML = `<div class="center"><div class="target">${shapeSvg(ans, col.c)}</div><div class="row">${opts.map((s, i) => `<button class="choice" data-i="${i}" aria-label="${s.n}">${shapeSvg(s, '#ffffffaa', '#2b214088')}</button>`).join('')}</div></div>`;
+      say(`Find the ${ans.en.toLowerCase()}!`, `หา${ans.n}`);
+      let done = false;
+      st.querySelectorAll('.choice').forEach(btn => btn.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (done) return;
+        const s = opts[btn.dataset.i];
+        if (s === ans) {
+          done = true; streak = miss ? 0 : streak + 1;
+          if (streak >= 4 && n < 3) { n++; streak = 0; store.set('shape-n', n); }
+          btn.innerHTML = shapeSvg(s, col.c); party(btn); say(`${s.en}! Great job!`, `${s.n} เก่งมาก`);
+          timer = setTimeout(round, 1600);
+        } else {
+          btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble'); boop();
+          if (++miss >= 2 && n > 2) { n--; streak = 0; store.set('shape-n', n); }
+        }
+      }));
+    }
+    round();
+    return () => clearTimeout(timer);
+  } },
+
+  { id: 'count', pic: '🍎', name: ['Counting', 'นับเลข'], skill: ['Numbers 1–5', 'นับ 1–5'], c: '#ff9a3c', bg: '#fff0c2', mount(st) {
+    let k = 0, timer = 0;
+    function round() {
+      const n = k < 5 ? k + 1 : 2 + Math.floor(Math.random() * 4); k++;
+      const f = pick(FRUIT); let c = 0;
+      st.innerHTML = `<div class="center"><div class="big" id="cnt">&nbsp;</div><div class="row">${Array.from({ length: n }, () => `<button class="fruit" aria-label="${f.n}">${f.e}</button>`).join('')}</div></div>`;
+      say(`Let's count the ${f.ens}!`, `แตะ${f.n}แล้วนับกัน`);
+      st.querySelectorAll('.fruit').forEach(btn => btn.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (btn.classList.contains('done')) return;
+        c++; btn.classList.add('done');
+        btn.insertAdjacentHTML('beforeend', `<span class="n">${c}</span>`);
+        $('cnt').textContent = c; note(c - 1); say(NUM_EN[c - 1], NUM[c - 1]);
+        if (c === n) {
+          setTimeout(() => { party($('cnt')); say(`${NUM_EN[n - 1]} ${n === 1 ? f.en : f.ens}! Great job!`, `${f.n} ${NUM[n - 1]} ลูก เก่งมาก`); }, 500);
+          timer = setTimeout(round, 2600);
+        }
+      }));
+    }
+    round();
+    return () => clearTimeout(timer);
+  } },
+
+  { id: 'memory', pic: '🃏', name: ['Memory', 'เปิดการ์ด'], skill: ['Find pairs', 'ความจำ'], c: '#3aa8ff', bg: '#d6eeff', mount(st) {
+    let pairs = Math.min(3, Math.max(2, +(store.get('mem-pairs') || 2))), timer = 0;
+    function round() {
+      const pool = shuffle(ANIMALS).slice(0, pairs), deck = shuffle([...pool, ...pool]);
+      let open = [], got = 0, busy = false;
+      st.innerHTML = `<div class="center"><div class="mgrid" style="--cols:${pairs === 2 ? 2 : 3}">${deck.map((a, i) => `<button class="card" data-i="${i}" aria-label="การ์ด"><i><span>${a.e}</span></i></button>`).join('')}</div></div>`;
+      say('Find the pairs!', 'เปิดการ์ด หาตัวที่เหมือนกัน');
+      st.querySelectorAll('.card').forEach(btn => btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (busy || btn.classList.contains('up')) return;
+        btn.classList.add('up'); note(open.length); open.push(btn);
+        const a = deck[btn.dataset.i]; say(a.en, a.n);
+        if (open.length < 2) return;
+        const [x, y] = open;
+        if (deck[x.dataset.i] === deck[y.dataset.i]) {
+          x.classList.add('got'); y.classList.add('got'); open = []; got++;
+          const [cx, cy] = center(y); burst(cx, cy, 24); tone(880, .2, 'sine', .2);
+          if (got === pairs) {
+            setTimeout(() => { party(st.querySelector('.mgrid')); say('Great job! All done!', 'เก่งมาก ครบแล้ว'); }, 400);
+            pairs = Math.min(3, pairs + 1); store.set('mem-pairs', pairs);
+            timer = setTimeout(round, 2600);
+          }
+        } else {
+          busy = true;
+          timer = setTimeout(() => { x.classList.remove('up'); y.classList.remove('up'); open = []; busy = false; }, 1100);
+        }
+      }));
+    }
+    round();
+    return () => clearTimeout(timer);
+  } },
+
+  { id: 'paint', pic: '🖍️', name: ['Painting', 'ระบายสี'], skill: ['Draw & create', 'ความคิดสร้างสรรค์ · มือ'], c: '#ff7ac3', bg: '#ffe0f0', mount(st) {
+    st.innerHTML = `<canvas id="paintCv"></canvas><div class="pal">${COLORS.map((c, i) => `<button class="dot${i === 0 ? ' sel' : ''}" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}"></button>`).join('')}<button class="dot rain" data-i="r" aria-label="สีรุ้ง"></button><button class="clear">ล้าง</button></div>`;
+    const cv = $('paintCv'), g = cv.getContext('2d'); let color = COLORS[0].c, rain = false, hue = 0;
+    const strokes = new Map();
+    function size() {
+      const old = document.createElement('canvas'); old.width = cv.width; old.height = cv.height;
+      if (cv.width) old.getContext('2d').drawImage(cv, 0, 0);
+      const d = devicePixelRatio, r = cv.getBoundingClientRect();
+      cv.width = r.width * d; cv.height = r.height * d;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      if (old.width) g.drawImage(old, 0, 0);
+      g.lineCap = g.lineJoin = 'round'; g.lineWidth = 22 * d;
+    }
+    const ro = new ResizeObserver(size); ro.observe(cv);
+    const pos = e => { const r = cv.getBoundingClientRect(), d = devicePixelRatio; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); strokes.set(e.pointerId, p); g.fillStyle = rain ? `hsl(${hue},90%,55%)` : color; g.beginPath(); g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); });
+    cv.addEventListener('pointermove', e => {
+      const a = strokes.get(e.pointerId); if (!a) return; const b = pos(e);
+      if (rain) hue = (hue + 4) % 360;
+      g.strokeStyle = rain ? `hsl(${hue},90%,55%)` : color;
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); strokes.set(e.pointerId, b);
+    });
+    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => strokes.delete(e.pointerId)));
+    st.querySelectorAll('.dot').forEach(btn => btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); st.querySelectorAll('.dot').forEach(d => d.classList.remove('sel')); btn.classList.add('sel');
+      const i = btn.dataset.i; rain = i === 'r';
+      if (rain) say('Rainbow!', 'สีรุ้ง'); else { color = COLORS[i].c; say(COLORS[i].en, COLORS[i].n); }
+      note(rain ? 6 : +i);
+    }));
+    st.querySelector('.clear').textContent = L('Clear', 'ล้าง');
+    st.querySelector('.clear').addEventListener('click', () => { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); pop(); });
+    say("Let's draw!", 'ใช้นิ้ววาดรูปเลย');
+    return () => ro.disconnect();
+  } },
+
+  { id: 'songs', pic: '🎵', name: ['Songs', 'เพลง'], skill: ['Sing along', 'ร้องเพลงตาม'], c: '#2ec4b6', bg: '#d4fbf5', mount(st) {
+    function list() {
+      stopSong();
+      st.innerHTML = `<div class="slist">${SONGS.map((x, i) => `<button class="song" data-i="${i}"><span>${x.e}</span><span><b>${esc(x.en)}</b><small>${esc(x.th)}</small></span></button>`).join('')}</div>`;
+      say('Let’s sing!', 'มาร้องเพลงกัน');
+      st.querySelectorAll('.song').forEach(b => b.addEventListener('click', () => player(SONGS[b.dataset.i])));
+    }
+    function player(song) {
+      const lines = song.lines();
+      const once = { ...song, lines: () => lines };
+      st.innerHTML = `<div class="player"><div class="dancer"><div class="who">${song.e}</div><div class="pbtns"><button id="sAgain">${L('▶ Again', '▶ อีกครั้ง')}</button><button id="sList">${L('♪ Songs', '♪ เพลงอื่น')}</button></div></div><div class="lyr">${lines.map(l => `<p>${esc(l[0])}</p>`).join('')}</div></div>`;
+      $('cap').innerHTML = esc(song.en) + `<span class="sub">${esc(song.th)}</span>`;
+      const ps = st.querySelectorAll('.lyr p'), dancer = st.querySelector('.dancer');
+      const go = () => {
+        dancer.classList.add('go');
+        playSong(once, i => { ps.forEach(p => p.classList.remove('on')); if (ps[i]) { ps[i].classList.add('on'); ps[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
+          () => { dancer.classList.remove('go'); ps.forEach(p => p.classList.remove('on')); burst(innerWidth / 2, innerHeight / 2, 40); });
+      };
+      $('sAgain').addEventListener('click', go);
+      $('sList').addEventListener('click', list);
+      go();
+    }
+    if (pendingSong) { const s = songById(pendingSong); pendingSong = null; player(s); } else list();
+    return () => stopSong();
+  } },
+];
+
+/* ---------- navigation ---------- */
+const TIPS = {
+  en: `<b>For parents · สำหรับคุณพ่อคุณแม่</b>
+    เล่นไปด้วยกัน แล้วพูดคำอังกฤษตามเสียงในเกม เช่น “Red!” “Dog! Woof woof!” ชวนลูกพูดตาม ลูกจะจำคำได้ดีกว่าเล่นคนเดียว
+    คำอังกฤษจะขึ้นตัวใหญ่ คำแปลไทยขึ้นตัวเล็กด้านล่าง กดปุ่ม “ไทย” ด้านบนถ้าจะสลับเป็นภาษาไทย
+    องค์การอนามัยโลก (WHO) แนะนำว่าเด็ก 2–4 ปีควรดูจอไม่เกินวันละ 1 ชั่วโมง ยิ่งน้อยยิ่งดี เกมนี้จะเตือนให้พักทุก 10 นาที
+    ปุ่มออกและปุ่มเล่นต่อต้องกดค้างไว้ ลูกจะได้ไม่เผลอกด`,
+  th: `<b>สำหรับคุณพ่อคุณแม่</b>
+    เล่นไปด้วยกันกับลูก แล้วพูดชื่อสี สัตว์ และตัวเลขตามไปด้วย ลูกจะได้คำศัพท์มากกว่าเล่นคนเดียว
+    องค์การอนามัยโลก (WHO) แนะนำว่าเด็ก 2–4 ปีควรดูจอไม่เกินวันละ 1 ชั่วโมง ยิ่งน้อยยิ่งดี เกมนี้จะเตือนให้พักทุก 10 นาที
+    ปุ่มออกและปุ่มเล่นต่อต้องกดค้างไว้ ลูกจะได้ไม่เผลอกด
+    ถ้าไม่มีเสียงพูด แปลว่าเครื่องไม่มีเสียงพูดภาษาไทย ให้อ่านคำตัวใหญ่ด้านบนให้ลูกฟังแทน`,
+};
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('t1').textContent = L('Little Learners', 'เกมหนูน้อย');
+  $('lang').textContent = L('ไทย', 'English');
+  $('fs').textContent = L('Full screen', 'เต็มจอ');
+  $('tips').innerHTML = TIPS[lang];
+  $('holdHint').innerHTML = L('Hold to<br>exit', 'กดค้าง<br>เพื่อออก');
+  $('homeBtn').setAttribute('aria-label', L('Hold to go home', 'กดค้างเพื่อกลับหน้าแรก'));
+  $('brkT').textContent = L('Time for a break!', 'พักสายตากันหน่อยนะ');
+  $('brkP').textContent = L('10 minutes of play. Time to run, sing or build blocks together! · เล่นมา 10 นาทีแล้ว ชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน', 'เล่นมา 10 นาทีแล้ว ลองชวนลูกไปวิ่งเล่น ร้องเพลง หรือต่อบล็อกด้วยกัน');
+  $('brkHome').textContent = L('Hold: Home', 'กดค้าง: กลับหน้าแรก');
+  $('brkGo').textContent = L('Hold: 10 more minutes', 'กดค้าง: เล่นต่ออีก 10 นาที');
+  const k = lang === 'en' ? 0 : 1;
+  $('grid').innerHTML = GAMES.map((g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name[k]}</b><small>${g.skill[k]}</small></button>`).join('');
+}
+applyLang();
+$('lang').addEventListener('click', () => { lang = lang === 'en' ? 'th' : 'en'; try { localStorage.setItem('kids-lang', lang); } catch (e) {} applyLang(); });
+let cleanup = null, current = null;
+function open(i) {
+  audio();
+  const g = GAMES[i]; current = g.id;
+  $('home').classList.remove('on'); $('play').classList.add('on');
+  $('play').style.setProperty('--bg', g.bg);
+  $('stage').innerHTML = ''; $('cap').textContent = '';
+  cleanup = g.mount($('stage'));
+  window.claude?.hot?.snapshot?.(() => ({ game: current, played: playedMs }));
+}
+function goHome() {
+  if (cleanup) cleanup(); cleanup = null; current = null; stopSong();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  $('stage').innerHTML = ''; $('play').classList.remove('on'); $('home').classList.add('on');
+}
+$('grid').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) open(+t.dataset.i); });
+hold($('homeBtn'), 1000, goHome);
+$('fs').addEventListener('click', () => { const d = document; try { (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- 365-day plan for the caregiver (Thai, with English words to teach) ---------- */
+const THEMES = [
+  { en: 'Colors', th: 'สี', e: '🎨', c: '#ff6b6b', game: 'balloon', song: 'abc',
+    words: [['Red', 'แดง'], ['Blue', 'น้ำเงิน'], ['Yellow', 'เหลือง'], ['Green', 'เขียว'], ['Orange', 'ส้ม'], ['Purple', 'ม่วง']],
+    acts: ['แยกของเล่นตามสี ใส่ตะกร้าคนละใบ แล้วพูดชื่อสีเป็นภาษาอังกฤษ', 'เดินล่าสีในบ้าน: “หาของสีแดง (Red) ให้หน่อย” แล้วเปลี่ยนสีไปเรื่อยๆ', 'ระบายสีด้วยนิ้วบนกระดาษแผ่นใหญ่ (ใช้สีสำหรับเด็ก ล้างออกได้)', 'ใส่น้ำในขวดใส 3 ขวด ผู้ใหญ่หยดสีผสมอาหารให้ลูกดูสีเปลี่ยน แล้วปิดฝาให้ลูกเขย่า', 'ใส่เสื้อแล้วถามว่าเสื้อสีอะไร ชี้สีบนเสื้อผ้าของทุกคน'] },
+  { en: 'Animals', th: 'สัตว์', e: '🐮', c: '#3ccf6e', game: 'animal', song: 'oldmac',
+    words: [['Dog', 'หมา'], ['Cat', 'แมว'], ['Cow', 'วัว'], ['Duck', 'เป็ด'], ['Fish', 'ปลา'], ['Bird', 'นก']],
+    acts: ['ทายเสียงสัตว์: คนเลี้ยงทำเสียง ให้ลูกชี้รูปหรือตุ๊กตา', 'เดินท่าสัตว์: กระโดดแบบกบ คลานแบบแมว เดินต้วมเตี้ยมแบบเป็ด', 'เปิดหนังสือภาพสัตว์ ให้ลูกชี้ตามที่บอก “Where is the dog?”', 'ป้อนอาหารตุ๊กตาสัตว์ แล้วพาตุ๊กตาเข้านอน', 'ออกไปดูนก มด หรือแมวแถวบ้าน แล้วบอกชื่อเป็นภาษาอังกฤษ'] },
+  { en: 'Shapes', th: 'รูปทรง', e: '⭐', c: '#a66bff', game: 'shape', song: 'twinkle',
+    words: [['Circle', 'วงกลม'], ['Square', 'สี่เหลี่ยม'], ['Triangle', 'สามเหลี่ยม'], ['Star', 'ดาว'], ['Heart', 'หัวใจ'], ['Ball', 'ลูกบอล']],
+    acts: ['ผู้ใหญ่ตัดกระดาษเป็นรูปทรงใหญ่ๆ แปะผนัง ให้ลูกชี้ตามที่บอก', 'หาวงกลมในบ้าน: จาน นาฬิกา ล้อรถ ฝาหม้อ', 'ต่อบล็อกเป็นหอคอยแล้วผลักให้ล้ม นับว่าต่อได้กี่ชั้น', 'วาดรูปทรงใหญ่ๆ ด้วยชอล์กหรือเทปบนพื้น แล้วเรียกให้กระโดดไปยืนในรูปที่บอก', 'กดแป้งโดว์ด้วยพิมพ์รูปทรง (ผู้ใหญ่ดูใกล้ๆ ห้ามกิน)'] },
+  { en: 'Numbers', th: 'ตัวเลข', e: '🔢', c: '#ff9a3c', game: 'count', song: 'buns',
+    words: [['One', 'หนึ่ง'], ['Two', 'สอง'], ['Three', 'สาม'], ['Four', 'สี่'], ['Five', 'ห้า'], ['More', 'อีก']],
+    acts: ['นับขั้นบันไดตอนขึ้นลง “One, two, three…”', 'นับนิ้วมือนิ้วเท้า แล้วจั๊กจี้ทีละนิ้ว', 'ใส่ลูกบอลลงตะกร้าทีละลูก นับดังๆ ด้วยกัน', 'ให้ลูกช่วยแจกช้อนตอนจัดโต๊ะ นับว่าแจกไปกี่คัน', 'ตบมือหรือกระโดดตามจำนวนที่บอก “Jump two times!”'] },
+  { en: 'My Body', th: 'ร่างกาย', e: '🙋', c: '#ff7ac3', game: 'paint', song: 'row',
+    words: [['Head', 'หัว'], ['Eyes', 'ตา'], ['Nose', 'จมูก'], ['Mouth', 'ปาก'], ['Hands', 'มือ'], ['Feet', 'เท้า']],
+    acts: ['ยืนหน้ากระจก ชี้อวัยวะด้วยกัน “Touch your nose!”', 'จุ่มมือในสีสำหรับเด็กแล้วปั๊มลงกระดาษ นับนิ้วด้วยกัน', 'เล่นจับตามคำสั่ง: จับหัว จับเท้า จับท้อง ยิ่งเร็วยิ่งสนุก', 'อาบน้ำตุ๊กตา แล้วบอกชื่ออวัยวะที่ถู', 'วาดรอบตัวลูกบนกระดาษแผ่นใหญ่ แล้วช่วยกันเติมตา จมูก ปาก'] },
+  { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'count', song: 'buns',
+    words: [['Apple', 'แอปเปิล'], ['Banana', 'กล้วย'], ['Orange', 'ส้ม'], ['Mango', 'มะม่วง'], ['Watermelon', 'แตงโม'], ['Papaya', 'มะละกอ']],
+    acts: ['ให้ลูกจับ ดม และบอกชื่อผลไม้จริง 2–3 ชนิด', 'ให้ลูกลองปอกกล้วยเอง แล้วกินด้วยกัน (หั่นชิ้นเล็กกันสำลัก)', 'ช่วยกันล้างผลไม้ในกะละมัง', 'เล่นขายของ: วางผลไม้ของเล่นแล้วซื้อขายกัน “One banana, please!”', 'ผ่าผลไม้ให้ดูข้างใน (ผู้ใหญ่ใช้มีด) แล้วชี้เมล็ด'] },
+  { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', song: 'row',
+    words: [['Car', 'รถยนต์'], ['Bus', 'รถเมล์'], ['Truck', 'รถบรรทุก'], ['Boat', 'เรือ'], ['Plane', 'เครื่องบิน'], ['Train', 'รถไฟ']],
+    acts: ['นั่งดูรถหน้าบ้านแล้วชี้ “Car! Bus! Truck!”', 'ทำรถไฟจากกล่องกระดาษ ผูกเชือกแล้วลากตุ๊กตาไปเที่ยว', 'ทายเสียงยานพาหนะ: บรื้น ปู๊นๆ วี้หว่อ', 'พับเรือกระดาษลอยในกะละมัง (ผู้ใหญ่อยู่ด้วยตลอด)', 'กางแขนเป็นเครื่องบินบินรอบห้อง แล้วลงจอดบนหมอน'] },
+  { en: 'Sky & Weather', th: 'ท้องฟ้าและอากาศ', e: '☀️', c: '#f4a261', game: 'balloon', song: 'twinkle',
+    words: [['Sun', 'พระอาทิตย์'], ['Moon', 'พระจันทร์'], ['Star', 'ดาว'], ['Cloud', 'เมฆ'], ['Rain', 'ฝน'], ['Wind', 'ลม']],
+    acts: ['ออกไปดูเมฆตอนเช้าหรือเย็น เมฆเหมือนอะไร', 'เป่าฟองสบู่ ดูลมพัดฟองไป', 'ทำเสียงฝนด้วยนิ้วเคาะโต๊ะ เบาๆ แล้วแรงขึ้น', 'แปะสำลีเป็นก้อนเมฆบนกระดาษสีฟ้า', 'ตอนเย็นออกไปหาพระจันทร์ “Where is the moon?”'] },
+  { en: 'Family', th: 'ครอบครัว', e: '👨‍👩‍👧', c: '#06d6a0', game: 'memory', song: 'sleep',
+    words: [['Mom', 'แม่'], ['Dad', 'พ่อ'], ['Baby', 'เด็กเล็ก'], ['Grandma', 'ยาย/ย่า'], ['Grandpa', 'ตา/ปู่'], ['Friend', 'เพื่อน']],
+    acts: ['ดูรูปครอบครัว ชี้แล้วบอกชื่อ “This is Mom!”', 'เล่นบทบาทสมมติ: ป้อนข้าวตุ๊กตา กล่อมตุ๊กตานอน', 'ให้ลูกช่วยพับผ้าชิ้นเล็กของตัวเอง', 'วาดรูปให้แม่หรือพ่อ แล้วเอาไปให้ตอนเย็น', 'โทรวิดีโอคุยกับคุณตาคุณยายหรือญาติ (ถ้าพ่อแม่อนุญาต)'] },
+  { en: 'Feelings', th: 'อารมณ์', e: '😊', c: '#ffd166', game: 'animal', song: 'sleep',
+    words: [['Happy', 'ดีใจ'], ['Sad', 'เสียใจ'], ['Angry', 'โกรธ'], ['Sleepy', 'ง่วง'], ['Hungry', 'หิว'], ['Love', 'รัก']],
+    acts: ['ทำหน้าดีใจ เสียใจ โกรธ หน้ากระจก ให้ลูกทำตาม', 'บอกว่าตุ๊กตาร้องไห้ แล้วชวนลูกปลอบ “Are you sad? Hug!”', 'กอดกันแล้วบอก “I love you”', 'ฝึกหายใจ: ดมดอกไม้ (หายใจเข้า) เป่าเทียน (หายใจออก) 5 ครั้ง', 'ถามความรู้สึกตอนต่างๆ ของวัน “Are you happy? Hungry? Sleepy?”'] },
+  { en: 'Food & Kitchen', th: 'อาหารและห้องครัว', e: '🍚', c: '#e76f51', game: 'count', song: 'buns',
+    words: [['Rice', 'ข้าว'], ['Water', 'น้ำ'], ['Milk', 'นม'], ['Egg', 'ไข่'], ['Bread', 'ขนมปัง'], ['Spoon', 'ช้อน']],
+    acts: ['ให้ลูกช่วยเทน้ำเย็นจากถ้วยใส่ถ้วย (ไม่ใช้ของร้อน)', 'เล่นทำอาหารด้วยหม้อกับช้อนไม้ แล้วเคาะหม้อเป็นกลอง', 'ชิมรสหวานกับเปรี้ยว (ผลไม้หรือน้ำผลไม้) แล้วทำหน้าตามรส', 'ช่วยคนไข่ในชาม (ผู้ใหญ่จับชามไว้)', 'จัดจานช้อนให้ทุกคนก่อนกินข้าว'] },
+  { en: 'Water & Bath', th: 'น้ำ', e: '💧', c: '#3a86ff', game: 'balloon', song: 'row',
+    words: [['Water', 'น้ำ'], ['Bubble', 'ฟอง'], ['Wet', 'เปียก'], ['Dry', 'แห้ง'], ['Splash', 'กระเด็น'], ['Fish', 'ปลา']],
+    acts: ['เทน้ำจากถ้วยใส่ถ้วยในกะละมัง (ผู้ใหญ่อยู่ข้างๆ ตลอด)', 'ทดลองจมหรือลอย: ใส่ช้อน ฟองน้ำ ลูกบอล ลงน้ำ แล้วทายก่อน', 'ล้างของเล่นด้วยฟองน้ำกับสบู่', 'รดน้ำต้นไม้ด้วยกันด้วยบัวรดน้ำอันเล็ก', 'เล่นฟองสบู่ตอนอาบน้ำ “Bubbles! Pop!”'] },
+  { en: 'Music & Sounds', th: 'ดนตรีและเสียง', e: '🥁', c: '#8338ec', game: 'songs', song: 'london',
+    words: [['Drum', 'กลอง'], ['Sing', 'ร้องเพลง'], ['Dance', 'เต้น'], ['Clap', 'ปรบมือ'], ['Loud', 'ดัง'], ['Quiet', 'เบา']],
+    acts: ['ทำกลองจากหม้อหรือกล่อง ตีตามจังหวะเพลง', 'ทำลูกแซ็ก: ใส่ข้าวสารในขวด ปิดฝาแน่นแล้วพันเทปรอบฝา', 'เต้นแล้วหยุด (Freeze dance): เพลงหยุดให้ยืนนิ่ง', 'ปรบมือดังแล้วเบา “Loud! Quiet!”', 'เดินแถวทำวงดนตรี เคาะของในบ้านเป็นเครื่องดนตรี'] },
+];
+const MOVE = ['กระโดดสองเท้าพร้อมกัน นับ 1–10', 'เดินบนเส้นเทปที่แปะบนพื้น เหมือนเดินไต่เชือก', 'โยนลูกบอลลงตะกร้าจากระยะใกล้ๆ', 'คลานลอดอุโมงค์ที่ทำจากเก้าอี้กับผ้าห่ม', 'เตะลูกบอลเบาๆ ไปหากัน', 'เต้นตามเพลงในเกม (Songs) 1 เพลง', 'วิ่งไล่จับช้าๆ ในที่โล่ง', 'เดินถอยหลังช้าๆ จับมือไว้', 'ยืนขาเดียวนับ 1–3 (จับมือช่วย)', 'ปีนข้ามกองหมอนบนพื้น', 'เป่าฟองสบู่ ให้ลูกวิ่งตบฟอง', 'เดินเขย่งเท้าเหมือนแมว แล้วเดินกระทืบเท้าเหมือนช้าง', 'ลากกล่องรถไฟใส่ตุ๊กตาไปรอบห้อง'];
+const CALM = ['ต่อบล็อกหรือเรียงถ้วยซ้อนกัน', 'หยอดของชิ้นใหญ่ใส่ขวดหรือกล่อง แล้วเทออก', 'ร้อยหลอดชิ้นใหญ่กับเชือกเส้นหนา (ผู้ใหญ่ดูใกล้ๆ)', 'ปั้นแป้งโดว์ทำเอง: แป้ง เกลือ น้ำ (ห้ามกิน)', 'จับคู่ถุงเท้าในตะกร้าผ้า', 'เปิดปิดฝากล่องหรือกระปุกพลาสติก', 'นวดมือนวดเท้าเบาๆ แล้วฟังเพลงเบาๆ', 'แปะสติกเกอร์ชิ้นใหญ่บนกระดาษ', 'ขีดเขียนด้วยสีเทียนแท่งใหญ่', 'เล่นข้าวสารในถาด ตักใส่ถ้วย (ระวังเข้าปาก)', 'นอนดูเพดานด้วยกัน เล่าว่าวันนี้ทำอะไรบ้าง'];
+const STORY = ['อ่านหนังสือภาพ 1 เล่ม ให้ลูกชี้ของที่อยู่ในธีมสัปดาห์นี้', 'เล่านิทานโดยใช้ตุ๊กตาเป็นตัวละคร', 'ดูรูปถ่ายในมือถือของพ่อแม่ (ถ้าอนุญาต) แล้วเล่าว่าเป็นใคร', 'ทำหุ่นมือจากถุงเท้าแล้วให้หุ่นคุยกับลูก', 'อ่านหนังสือเล่มเดิมซ้ำ เด็กวัยนี้ชอบเรื่องที่รู้ตอนจบ', 'เล่านิทานสั้นๆ ที่มีลูกเป็นตัวเอก', 'เปิดหนังสือแล้วถาม “What’s this?” ให้ลูกตอบหรือชี้', 'อ่านหนังสือแล้วทำเสียงประกอบสนุกๆ', 'ให้ลูกเลือกหนังสือเอง 1 เล่ม แล้วอ่านด้วยกัน'];
+const GAME_IDX = id => GAMES.findIndex(g => g.id === id);
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function planStart() {
+  let v = store.get('plan-start');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { v = isoLocal(new Date()); store.set('plan-start', v); }
+  return v;
+}
+const parseLocal = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+function todayIndex() { return Math.max(0, Math.round((parseLocal(isoLocal(new Date())) - parseLocal(planStart())) / 864e5)); }
+let planDay = 0;
+function dayPlan(d) {
+  const dd = d % 365, w = Math.floor(dd / 7), k = dd % 7, th = THEMES[w % THEMES.length], cyc = Math.floor(w / THEMES.length);
+  const wi = (k * 2 + cyc) % th.words.length;
+  const song = (k === 0 || k === 3 || k === 6) ? th.song : SONGS[(dd * 3 + w) % SONGS.length].id;
+  const items = [
+    { key: 'song', ic: '🎵', h: 'เพลงตอนเช้า', p: `ร้องและเต้นด้วยกัน: “${songById(song).en}” (${songById(song).th})`, song },
+    { key: 'word', ic: '🗣️', h: 'คำศัพท์วันนี้ (พูดให้ลูกฟังบ่อยๆ ทั้งวัน)', words: [th.words[wi], th.words[(wi + 1) % th.words.length]] },
+    { key: 'act', ic: th.e, h: `กิจกรรมหลัก · ธีม${th.th}`, p: k === 6 ? `วันทบทวน: เล่นกิจกรรมที่ลูกชอบที่สุดของสัปดาห์นี้อีกครั้ง แล้วทวนคำศัพท์ทั้ง 6 คำ: ${th.words.map(x => x[0]).join(', ')}` : th.acts[(k + cyc) % th.acts.length] },
+    { key: 'move', ic: '🏃', h: 'เล่นออกแรง 15 นาที', p: MOVE[(dd * 5) % MOVE.length] },
+    { key: 'game', ic: '📱', h: 'เกมบนจอ ไม่เกิน 10 นาที (เล่นข้างๆ ลูก)', p: `เกม “${GAMES[GAME_IDX(th.game)].name[0]}” ในหน้านี้ ชวนลูกพูดตามคำที่ได้ยิน`, game: th.game },
+    { key: 'story', ic: '📖', h: 'อ่านหนังสือหรือเล่านิทาน', p: STORY[dd % STORY.length] },
+    { key: 'calm', ic: '🧸', h: 'กิจกรรมเงียบๆ ก่อนนอนกลางวันหรือตอนเย็น', p: CALM[(dd * 2) % CALM.length] },
+  ];
+  return { dd, w, k, th, items, round: Math.floor(d / 365) + 1 };
+}
+function getDone(d) { try { return JSON.parse(store.get('plan-done-' + (d % 365)) || '[]'); } catch (e) { return []; } }
+function speakEn(t) { const v = voices.en; if (!v) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .8; speechSynthesis.speak(u); } catch (e) {} }
+function renderPlan() {
+  const P = dayPlan(planDay), done = getDone(planDay);
+  const date = parseLocal(planStart()); date.setDate(date.getDate() + planDay);
+  const dateTh = date.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+  const isToday = planDay === todayIndex();
+  const itemHtml = it => {
+    let body = it.p ? `<p>${esc(it.p)}</p>` : '';
+    if (it.words) body = `<p>${it.words.map(w => `<b>${esc(w[0])}</b> (${esc(w[1])})`).join(' · ')}</p>`;
+    const acts = [];
+    if (it.song) acts.push(`<button data-song="${it.song}">▶ เปิดเพลง</button>`);
+    if (it.game) acts.push(`<button data-game="${it.game}">▶ เปิดเกม</button>`);
+    if (it.words) it.words.forEach(w => acts.push(`<button data-say="${esc(w[0])}">🔊 ${esc(w[0])}</button>`));
+    const on = done.includes(it.key);
+    return `<div class="it${on ? ' done' : ''}"><span class="ic">${it.ic}</span><div><h4>${esc(it.h)}</h4>${body}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</div><button class="chk" data-key="${it.key}" aria-label="ทำแล้ว">${on ? '✓' : ''}</button></div>`;
+  };
+  const weeks = Array.from({ length: 53 }, (_, i) => { const t = THEMES[i % THEMES.length]; return `<button class="wk${i === P.w ? ' now' : ''}" data-w="${i}"><span>${t.e}</span>สัปดาห์ ${i + 1}</button>`; }).join('');
+  $('planBody').innerHTML = `
+    <div class="ptop"><h2>แผนกิจกรรม 365 วัน</h2><button class="pb dark" id="planBack">← กลับหน้าแรก</button></div>
+    <div class="theme" style="--tc:${P.th.c}"><span class="pic">${P.th.e}</span><span><b>สัปดาห์ที่ ${P.w + 1}: ${esc(P.th.th)} · ${esc(P.th.en)}</b><small>คำศัพท์สัปดาห์นี้: ${P.th.words.map(x => esc(x[0])).join(', ')}</small></span></div>
+    <div class="dnav"><button class="pb" id="dPrev" aria-label="วันก่อน">◀</button><div class="when"><b>วันที่ ${P.dd + 1} / 365${P.round > 1 ? ` (รอบที่ ${P.round})` : ''}</b>${esc(dateTh)}${isToday ? ' · วันนี้' : ''}</div><button class="pb" id="dNext" aria-label="วันถัดไป">▶</button></div>
+    ${isToday ? '' : '<p style="text-align:center;margin:0 0 10px"><button class="pb" id="dToday">กลับไปวันนี้</button></p>'}
+    <div class="items">${P.items.map(itemHtml).join('')}</div>
+    <div class="safe"><b>ความปลอดภัยต้องมาก่อน</b>อยู่กับเด็กตลอดเวลาที่เล่นน้ำ แม้น้ำแค่ในกะละมังก็อันตราย · ห้ามให้เล่นของชิ้นเล็กกว่าเหรียญ 10 บาท เพราะเด็กอาจกลืนหรือสำลัก · ผลไม้ให้หั่นชิ้นเล็ก · สีและแป้งโดว์ต้องเป็นแบบปลอดภัยสำหรับเด็ก · ใช้จอรวมไม่เกินวันละ 1 ชั่วโมง</div>
+    <h3 class="ph3">ธีมทั้งปี (52 สัปดาห์)</h3>
+    <div class="weeks">${weeks}</div>
+    <div class="pset"><label for="pStart">วันที่ 1 ของแผนคือ</label><input type="date" id="pStart" value="${planStart()}"><span>เปลี่ยนได้ถ้าจะเริ่มนับใหม่</span></div>`;
+  const body = $('planBody');
+  $('planBack').addEventListener('click', closePlan);
+  $('dPrev').addEventListener('click', () => { planDay = Math.max(0, planDay - 1); renderPlan(); });
+  $('dNext').addEventListener('click', () => { planDay++; renderPlan(); });
+  if ($('dToday')) $('dToday').addEventListener('click', () => { planDay = todayIndex(); renderPlan(); });
+  body.querySelectorAll('.chk').forEach(b => b.addEventListener('click', () => {
+    const cur = getDone(planDay), k = b.dataset.key, i = cur.indexOf(k);
+    if (i >= 0) cur.splice(i, 1); else { cur.push(k); tone(880, .15, 'sine', .15); }
+    store.set('plan-done-' + (planDay % 365), JSON.stringify(cur)); renderPlan();
+  }));
+  body.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => speakEn(b.dataset.say)));
+  body.querySelectorAll('[data-song]').forEach(b => b.addEventListener('click', () => { pendingSong = b.dataset.song; closePlan(); open(GAME_IDX('songs')); }));
+  body.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click', () => { closePlan(); open(GAME_IDX(b.dataset.game)); }));
+  body.querySelectorAll('.wk').forEach(b => b.addEventListener('click', () => { planDay = +b.dataset.w * 7; renderPlan(); $('plan').scrollTop = 0; }));
+  $('pStart').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { store.set('plan-start', e.target.value); planDay = todayIndex(); renderPlan(); } });
+}
+function openPlan() { planDay = todayIndex(); renderPlan(); $('home').classList.remove('on'); $('plan').classList.add('on'); $('plan').scrollTop = 0; }
+function closePlan() { $('plan').classList.remove('on'); $('home').classList.add('on'); }
+$('planBtn').addEventListener('click', openPlan);
+
+/* ---------- break reminder every 10 minutes of play ---------- */
+const LIMIT = 10 * 60 * 1000; let playedMs = 0, tickT = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  if (current && !document.hidden && !$('brk').classList.contains('on')) {
+    playedMs += now - tickT;
+    if (playedMs >= LIMIT) { $('brk').classList.add('on'); try { speechSynthesis.cancel(); } catch (e) {} say('Time for a break!', 'พักสายตากันหน่อยนะ'); }
+  }
+  tickT = now;
+}, 1000);
+hold($('brkGo'), 1200, () => { playedMs = 0; $('brk').classList.remove('on'); });
+hold($('brkHome'), 1200, () => { playedMs = 0; $('brk').classList.remove('on'); goHome(); });
+
+/* keep the open game across page updates */
+const start = d => { if (d && typeof d.played === 'number') playedMs = d.played; const i = GAMES.findIndex(g => g.id === d?.game); if (i >= 0) open(i); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+window.claude?.hot?.snapshot?.(() => ({ game: current, played: playedMs }));
+}
+</script>
+</body>
+</html>
