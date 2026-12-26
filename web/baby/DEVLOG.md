@@ -1,5 +1,11 @@
 # Little Learners devlog
 
+## 2026-12-27: every paint colour can be reached
+- Painting: on narrow phones red and yellow were cut off at the left. Colours now wrap into two rows on phones held upright and stay in one row on wide screens; nothing scrolls. The canvas takes the space that is left.
+- Gate: new check in every game that a finger can reach every button. It fails on the previous version (red, yellow) and passes now.
+- Tested: full gate; each colour picked and drawn, then Clear, at 360x640, 320x568, 390x844, 568x320, 667x375, 844x390 and 768x1024; screenshots of the phone sizes.
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-26 (first improvement): theme packs, "this week" tile, My Body tap & hear
 - New 8th home tile "This week / สัปดาห์นี้": follows the plan's current theme. Opens the theme's pack, or its usual game while it has no pack.
 - `PACKS` (six words: en, Thai, picture), `MODES` and a picture menu. A pack is a `GAMES` entry with `pack: true`, so it never gets its own home tile.

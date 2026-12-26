@@ -24,6 +24,12 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     ok((await p.textContent('#cap')).trim(), `${name}: no spoken/caption prompt`);
     ok(await p.$eval('#stage', s => s.childElementCount > 0 && s.clientHeight > 100), `${name}: empty stage`);
     const small = await p.$$eval('#stage button', a => a.filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.width < 48 || r.height < 48); }).length); ok(!small, `${name}: ${small} tap targets under 48px`);
+    const lost = await p.$$eval('#stage button', a => a.filter(e => { // a finger must be able to reach every button (scrolling only where a finger can scroll)
+      e.scrollIntoView({ block: 'center', inline: 'center' });
+      for (let n = e.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n); if (c.overflowX === 'hidden') n.scrollLeft = 0; if (c.overflowY === 'hidden') n.scrollTop = 0; }
+      const r = e.getBoundingClientRect();
+      return ![.5, .1, .9].some(fy => [.5, .2, .8].some(fx => e.contains(document.elementFromPoint(r.x + r.width * fx, r.y + r.height * fy))));
+    }).map(e => e.getAttribute('aria-label') || e.textContent)); ok(!lost.length, `${name}: cannot reach ${lost.join(', ')}`);
     const wide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); ok(!wide, `${name}: page overflows sideways`);
     const s = await p.$eval('#stage', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     for (let i = 0; i < 24; i++) { await p.touchscreen.tap(s.x + s.w * ((i * 7 % 11) + .5) / 11, s.y + s.h * ((i * 5 % 9) + .5) / 9); await p.waitForTimeout(35); }
