@@ -69,6 +69,16 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
           if (m === 0) { await p.touchscreen.tap(t.x, t.y); ok((await p.textContent('#cap')).startsWith(t.label), `${name}: tapping ${t.label} does not say it`); }
         }
         ok(m > 0 || new Set(words.map(t => t.label)).size === 6, `${name}: tap & hear needs six words`);
+        for (let r = 0; r < 5 && await p.locator('.find').count(); r++) { // choosing games: 2-3 choices, a miss never ends the round, 2 misses light up the answer
+          const f = `${name} mode ${m + 1} round ${r + 1}`, q = await p.textContent('#cap'), c = await p.$$eval('.find button', (a, q) => a.map(e => [e.dataset.word, q.toLowerCase().includes(e.getAttribute('aria-label').toLowerCase())]), q);
+          const right = c.filter(x => x[1]), wrong = c.find(x => !x[1]); ok(right.length === 1, `${f}: "${q}" fits ${right.length} choices`); if (right.length !== 1) break;
+          ok(c.length === (r < 3 ? 2 : 3), `${f}: ${c.length} choices`);
+          ok(await p.$eval('#stage', s => { const o = s.getBoundingClientRect(); return [...s.querySelectorAll('.find button')].every(e => e.offsetTop >= 0 && e.offsetLeft >= 0 && e.offsetTop + e.offsetHeight <= o.height && e.offsetLeft + e.offsetWidth <= o.width); }), `${f}: choices do not fit on the screen`);
+          const tap = id => p.$eval(`.find [data-word="${id}"]`, e => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
+          if (r === 4) { await tap(wrong[0]); ok(!await p.locator('.find .glow').count(), `${f}: helps too early`); await tap(wrong[0]); ok(await p.locator('.find .glow').getAttribute('data-word') === right[0][0], `${f}: no help after 2 misses`); }
+          await tap(right[0][0]); ok(/Great job|เก่งมาก/.test(await p.textContent('#cap')), `${f}: right answer not praised`);
+          await p.waitForFunction(() => document.querySelector('.find') && !document.querySelector('.find .right'));
+        }
         await mash(p, `${name} mode ${m + 1}`);
       }
     }

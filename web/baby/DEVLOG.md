@@ -1,5 +1,15 @@
 # Little Learners devlog
 
+## 2026-12-28: "find it" mode, first used by My Body
+- New pack mode `find`: hear "Find the nose!", tap the picture. 2 choices, 3 after three right in a row. A miss wobbles; after 2 misses the right card glows, the question is repeated and the next round goes back to 2. A tap beside the cards repeats the question.
+- All six words come round before any repeats. A word can list what else its picture `shows` (the head shows eyes, nose, mouth), and those never appear together.
+- The number of choices is remembered per pack on the device (`kids-find-<pack>`).
+- The pack menu shows a different picture for each mode. Thai captions no longer touch the small line below.
+- Still only in the plan's My Body week (week 5): linking the plan is the peekaboo item.
+- Gate: choosing games must have exactly one right answer, 2-3 choices that fit on the screen, help after 2 misses and praise. The fit check caught three cards running off a phone held upright; fixed before release.
+- Tested: full gate; 14 rounds each at 360x640, 320x568, 844x390 (Thai), 568x320 and 768x1024, with screenshots.
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-27: every paint colour can be reached
 - Painting: on narrow phones red and yellow were cut off at the left. Colours now wrap into two rows on phones held upright and stay in one row on wide screens; nothing scrolls. The canvas takes the space that is left.
 - Gate: new check in every game that a finger can reach every button. It fails on the previous version (red, yellow) and passes now.
