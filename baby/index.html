@@ -39,6 +39,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #homeBtn span{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}
 #holdHint{font-size:13px;opacity:.7;max-width:9em;line-height:1.2}
 #cap .sub{display:block;font-size:.42em;font-weight:500;opacity:.75;line-height:1.2}
+:lang(th) #cap .sub{margin-top:.3em}
 #cap{flex:1;text-align:center;font-size:clamp(28px,5.5vw,48px);font-weight:700;min-height:1.3em;line-height:1.1;color:var(--ink);text-shadow:0 2px 0 #fff8}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
@@ -93,6 +94,15 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .mode .six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mode .six svg{width:100%;display:block}
 .mode b{display:block;font-size:22px;margin-top:4px}
+.mode .duo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode .duo svg{width:100%;height:auto;aspect-ratio:1/1.05;display:block;background:#f1ecff;border-radius:22px;padding:10%}
+.mode .duo i{position:absolute;right:-4px;bottom:-12px;font-size:64px;line-height:1;font-style:normal}
+.find{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px 22px}
+@media(orientation:portrait){.find{flex-direction:column}}
+.find button{flex:1 1 0;min-height:0;width:100%;height:100%;max-width:340px;max-height:320px;background:#fff;border-radius:32px;padding:14px;box-shadow:0 6px 0 #0002;transition:opacity .3s;touch-action:none}
+.find svg{width:100%;height:100%;display:block;pointer-events:none}
+.find .glow{box-shadow:0 0 0 8px var(--sun),0 0 28px 12px #ffb700;animation:pulse 1s infinite}
+.find .right{box-shadow:0 0 0 8px #3ccf6e}.find .rest{opacity:.35}
 .scene{position:absolute;inset:0;display:grid;place-items:center;padding:4px 8px 8px}
 .kid{position:relative;width:var(--w);height:var(--h)}
 .kid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -457,8 +467,8 @@ function childScene(tall) {
   return { w, h, svg, zones };
 }
 const PACKS = {
-  body: { name: ['My Body', 'ร่างกาย'], pic: '🙋', c: '#ff7ac3', bg: '#e3f6d8', modes: ['tap'], scene: childScene, words: [
-    { id: 'head', en: 'Head', n: 'หัว', pic: picSvg('-150 -145 300 270', face()) },
+  body: { name: ['My Body', 'ร่างกาย'], pic: '🙋', c: '#ff7ac3', bg: '#e3f6d8', modes: ['tap', 'find'], scene: childScene, words: [
+    { id: 'head', en: 'Head', n: 'หัว', shows: ['eyes', 'nose', 'mouth'], pic: picSvg('-150 -145 300 270', face()) },
     { id: 'eyes', en: 'Eyes', n: 'ตา', pic: picSvg('-62 -56 124 112', '<rect x="-60" y="-38" width="120" height="76" rx="36" fill="' + SKIN + '"/>' + at(-28, 0, ART.eye) + at(28, 0, ART.eye)) },
     { id: 'nose', en: 'Nose', n: 'จมูก', pic: picSvg('-75 -68 150 135', '<circle r="62" fill="' + SKIN + '"/>' + at(0, 0, ART.nose, 2, 2)) },
     { id: 'mouth', en: 'Mouth', n: 'ปาก', pic: picSvg('-44 -35 88 79', ART.mouth) },
@@ -466,9 +476,9 @@ const PACKS = {
     { id: 'feet', en: 'Feet', n: 'เท้า', pic: picSvg('-76 -72 152 137', at(-36, 0, ART.foot, -1) + at(36, 0, ART.foot)) },
   ] },
 };
-/* modes: each run(stage, pack) returns a cleanup function */
+/* modes: art(pack) is the picture in the menu; run(stage, pack, id) returns a cleanup function */
 const MODES = {
-  tap: { name: ['Tap & hear', 'แตะแล้วฟัง'], run(st, pack) {
+  tap: { name: ['Tap & hear', 'แตะแล้วฟัง'], ic: '👆', art: p => `<span class="six">${p.words.map(w => w.pic).join('')}</span>`, run(st, pack) {
     const heard = new Set(); let timer = 0, tall = null;
     const move = (id, cls) => st.querySelectorAll(`[data-mv="${id}"]`).forEach(g => { g.setAttribute('class', 'mv'); void g.getBoundingClientRect(); g.setAttribute('class', 'mv ' + cls); });
     function draw() {
@@ -493,13 +503,39 @@ const MODES = {
     say('Tap and listen!', 'แตะแล้วฟังนะ');
     return () => { clearTimeout(timer); ro.disconnect(); st.removeEventListener('pointerdown', tap); };
   } },
+  find: { name: ['Find it', 'หาให้เจอ'], ic: '🔍', art: p => `<span class="duo">${p.words[4].pic}${p.words[2].pic}<i>🔍</i></span>`, run(st, pack, id) {
+    // 2 choices; 3 right in a row -> 3 choices; 2 misses in a round -> the right one glows, and back to 2.
+    let n = Math.min(3, Math.max(2, +(store.get('find-' + id) || 2))), streak = 0, timer = 0, bag = [], prev = null, ask = () => {}, busy = false;
+    const setN = v => { n = v; streak = 0; store.set('find-' + id, n); };
+    const clash = (a, b) => (a.shows || []).includes(b.id) || (b.shows || []).includes(a.id); // never "find the nose" next to a whole face
+    const wobble = b => { b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); boop(); };
+    function round() {
+      if (!bag.length) { bag = shuffle(pack.words); if (bag[0] === prev) bag.push(bag.shift()); }
+      const ans = prev = bag.shift(), opts = [ans]; let miss = 0; busy = false;
+      for (const w of shuffle(pack.words)) if (opts.length < n && !opts.includes(w) && !opts.some(o => clash(o, w))) opts.push(w);
+      st.innerHTML = `<div class="find">${shuffle(opts).map(w => `<button data-word="${w.id}" aria-label="${L(w.en, w.n)}">${w.pic}</button>`).join('')}</div>`;
+      ask = () => say(`Find the ${ans.en.toLowerCase()}!`, `${ans.n}อยู่ไหนนะ`); ask();
+      const btns = [...st.querySelectorAll('button')], right = btns.find(b => b.dataset.word === ans.id);
+      btns.forEach(b => b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (busy) { note(0); return; }
+        if (b !== right) { wobble(b); if (++miss === 2) { right.classList.add('glow'); if (n > 2) setN(2); ask(); } return; }
+        busy = true; streak = miss ? 0 : streak + 1; if (streak >= 3 && n < 3) setN(3);
+        btns.forEach(o => o.classList.add(o === b ? 'right' : 'rest')); b.classList.remove('glow', 'wobble'); b.classList.add('bounce');
+        party(b); say(`${ans.en}! Great job!`, `${ans.n} เก่งมาก`); timer = setTimeout(round, 2000);
+      }));
+    }
+    const again = e => { e.preventDefault(); note(0); if (!busy) ask(); }; // a tap beside the cards asks once more
+    st.addEventListener('pointerdown', again); round();
+    return () => { clearTimeout(timer); st.removeEventListener('pointerdown', again); };
+  } },
 };
 /* a pack is a game that starts with a small picture menu of its modes; it never gets its own home tile */
 const packGame = (id, p) => ({ id: 'pack-' + id, pack: true, pic: p.pic, name: p.name, c: p.c, bg: p.bg, mount(st) {
   let stop = null;
-  st.innerHTML = `<div class="pmenu">${p.modes.map(m => `<button class="mode" data-m="${m}"><span class="six">${p.words.map(w => w.pic).join('')}</span><b>👆 ${esc(L(...MODES[m].name))}</b></button>`).join('')}</div>`;
+  st.innerHTML = `<div class="pmenu">${p.modes.map(m => `<button class="mode" data-m="${m}">${MODES[m].art(p)}<b>${MODES[m].ic} ${esc(L(...MODES[m].name))}</b></button>`).join('')}</div>`;
   say(p.name[0] + '!', p.name[1]);
-  st.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { st.innerHTML = ''; stop = MODES[b.dataset.m].run(st, p); }));
+  st.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { st.innerHTML = ''; stop = MODES[b.dataset.m].run(st, p, id); }));
   return () => { if (stop) stop(); };
 } });
 
