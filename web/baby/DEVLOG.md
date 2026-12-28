@@ -1,5 +1,14 @@
 # Little Learners devlog
 
+## 2026-12-29: peekaboo, and My Body joins the 365-day plan
+- New pack mode `peek`: two hands cover the picture, "What's hiding?"; a tap opens them: "Peekaboo! Nose!". They close by themselves and the next word hides. A tap while open moves the part and says it again. All six words come round before any repeats.
+- My Body shows the child's face behind the hands; the hands and the feet are words too. Another pack only needs its six pictures (or its own `peek` scene).
+- The plan's My Body weeks (week 5, then every 13 weeks) now open this pack instead of Painting. Painting stays on the home page.
+- The pack menu now fits three modes on every screen: one above the other when upright, side by side when wide.
+- Gate: the menu must fit on the screen; peekaboo must reveal on every tap, close again and show all six words.
+- Tested: full gate; 7 rounds each at 360x640, 320x568, 844x390 (Thai), 568x320 and 768x1024 from the plan and from the home tile, with screenshots; the plain-picture version for later packs at two sizes.
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-28: "find it" mode, first used by My Body
 - New pack mode `find`: hear "Find the nose!", tap the picture. 2 choices, 3 after three right in a row. A miss wobbles; after 2 misses the right card glows, the question is repeated and the next round goes back to 2. A tap beside the cards repeats the question.
 - All six words come round before any repeats. A word can list what else its picture `shows` (the head shows eyes, nose, mouth), and those never appear together.

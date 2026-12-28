@@ -11,7 +11,7 @@ One item per run, top to bottom. Rules: `ROUTINE.md`.
 ## Theme by theme, in the order the plan reaches them
 Each theme: pack + tap & hear, then "find it", then one playful game. The last one also points the plan's theme at the new pack.
 - [x] My Body: **find it** mode ("Find the nose!"), 2 choices, 3 after success. Reusable for every pack.
-- [ ] My Body: **peekaboo** mode (hands cover a face, tap to reveal, name the part). Reusable. Link the plan's theme.
+- [x] My Body: **peekaboo** mode (hands cover a face, tap to reveal, name the part). Reusable. Link the plan's theme.
 - [ ] Fruits: pack + tap & hear + find it.
 - [ ] Fruits: **feed it** mode (drag the fruit to a hungry monkey; tapping also works). Reusable. Link the plan.
 - [ ] Vehicles: pack + tap & hear (friendly generated sounds) + find it.

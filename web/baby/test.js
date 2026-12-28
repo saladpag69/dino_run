@@ -57,7 +57,8 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
       await p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() - k * 7); localStorage.setItem('kids-plan-start', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); }, k);
       await p.reload(); await p.waitForSelector('.tile'); const tile = p.locator('.tile').last(), name = `${size} week ${k + 1} ${await tile.locator('small').textContent()}`;
       await tile.tap(); await p.waitForTimeout(200); ok(await p.$eval('#stage', s => s.childElementCount > 0 || !!document.querySelector('#cap').textContent), `${name}: this week opens nothing`);
-      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++; await mash(p, name);
+      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++;
+      ok(await p.$eval('#stage', s => { const o = s.getBoundingClientRect(); return [...s.querySelectorAll('.mode, .mode svg, .mode b')].every(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.top >= o.top && r.left >= 0 && r.bottom <= o.bottom && r.right <= o.right; }); }), `${name}: menu does not fit on the screen`); await mash(p, name);
       for (let m = 0; m < modes; m++) {
         await tile.tap(); await p.locator('.pmenu .mode').nth(m).tap(); await p.waitForTimeout(200);
         const words = await p.$$eval('#stage [data-word]', a => a.map(e => { // a point of each word that a finger can really reach
@@ -78,6 +79,11 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
           if (r === 4) { await tap(wrong[0]); ok(!await p.locator('.find .glow').count(), `${f}: helps too early`); await tap(wrong[0]); ok(await p.locator('.find .glow').getAttribute('data-word') === right[0][0], `${f}: no help after 2 misses`); }
           await tap(right[0][0]); ok(/Great job|เก่งมาก/.test(await p.textContent('#cap')), `${f}: right answer not praised`);
           await p.waitForFunction(() => document.querySelector('.find') && !document.querySelector('.find .right'));
+        }
+        if (await p.locator('.peek').count()) { // peekaboo: a tap opens it and names a word, it closes by itself, all six words come round
+          const seen = new Set();
+          for (let r = 0; r < 6; r++) { const before = await p.textContent('#cap'); await p.locator('.peek').tap(); const c = await p.textContent('#cap'); ok(c !== before && /Peekaboo|จ๊ะเอ๋/.test(c), `${name} peekaboo ${r + 1}: nothing revealed`); seen.add(c); await p.waitForFunction(b => document.querySelector('#cap').textContent === b, before); }
+          ok(seen.size === 6, `${name}: peekaboo showed ${seen.size} of 6 words`);
         }
         await mash(p, `${name} mode ${m + 1}`);
       }
