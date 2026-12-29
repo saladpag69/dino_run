@@ -1,5 +1,12 @@
 # Little Learners devlog
 
+## 2026-12-30: Fruits pack, tap & hear and find it
+- Second theme pack: apple, banana, orange, mango, watermelon, papaya. All six are drawn in SVG, because no emoji shows a papaya and the others differ from phone to phone.
+- Tap & hear now also works for packs without a scene: six picture cards, two by three when upright, three by two when wide. "Find it" needed no change.
+- The "this week" tile opens Fruits in its plan week (week 6, then every 13 weeks). The plan's own game button still opens Counting that week; linking it is the "feed it" item.
+- Tested: full gate; all six words tapped and 9 find-it rounds each at 360x640, 320x568 (Thai), 844x390 (Thai), 568x320 and 768x1024, with screenshots.
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-29: peekaboo, and My Body joins the 365-day plan
 - New pack mode `peek`: two hands cover the picture, "What's hiding?"; a tap opens them: "Peekaboo! Nose!". They close by themselves and the next word hides. A tap while open moves the part and says it again. All six words come round before any repeats.
 - My Body shows the child's face behind the hands; the hands and the feet are words too. Another pack only needs its six pictures (or its own `peek` scene).
