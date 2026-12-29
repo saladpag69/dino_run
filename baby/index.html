@@ -118,6 +118,10 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .kid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kid button{position:absolute;background:none;padding:0;border-radius:22%;touch-action:none}
 .kid [data-word=head]{border-radius:45%}
+.tgrid{position:absolute;inset:0;display:grid;gap:12px;padding:8px 14px 20px;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
+@media(orientation:portrait){.tgrid{grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
+.tgrid button{background:#fff;border-radius:28px;padding:10px;box-shadow:0 5px 0 #0002;touch-action:none}
+.tgrid svg{width:100%;height:100%;display:block;pointer-events:none}
 .mv{transform-box:fill-box;transform-origin:center}
 .go-head{animation:nod .7s}.go-eyes{animation:blink .7s}.go-nose,.go-mouth{animation:grow .7s}.go-hands{animation:wave .8s}.go-feet{animation:kick .7s}
 @keyframes nod{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
@@ -482,6 +486,18 @@ function childScene(tall) {
   for (const s of [-1, 1]) zones.push(['hands', cx + s * (cx - hx) - 42, hy - 52, 84, 88], ['feet', cx + s * fx - 42, fy - 42, 84, 80]);
   return { w, h, svg, zones };
 }
+/* fruits, drawn in a 100 x 100 box: emoji have no papaya, and their mango and orange look different on every phone */
+const LEAF = (x, y, r) => `<path d="M0 0C4-14 20-18 28-14 26-4 14 4 0 0z" transform="translate(${x} ${y}) rotate(${r})" fill="#4caf50"/>`;
+const STEM = d => `<path d="${d}" stroke="#7a4a2b" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+const FRUIT_ART = {
+  apple: STEM('M50 28Q50 16 56 9') + LEAF(54, 19, 8) + '<path d="M50 30C40 20 12 20 10 50 8 76 28 96 40 95 46 95 47 92 50 92S54 95 60 95C72 96 92 76 90 50 88 20 60 20 50 30z" fill="#e8364a"/><path d="M42 31Q50 38 58 31" stroke="#a81f33" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="27" cy="46" rx="6" ry="12" transform="rotate(20 27 46)" fill="#fff9"/>',
+  banana: '<path d="M22 12C20 48 40 74 86 76 92 78 92 86 86 89 44 100 4 66 12 14z" fill="#ffd735"/><path d="M17 16C16 56 42 82 87 82" stroke="#e0ab12" stroke-width="3" fill="none"/><path d="M11 15 12 5Q17 2 21 5L22 14Q17 18 11 15z" fill="#7a5a2b"/><path d="M85 76Q93 77 92 83 91 89 85 89 88 82 85 76z" fill="#6b4a22"/>',
+  orange: '<circle cx="42" cy="50" r="36" fill="#ff962b"/><path d="M37 17Q42 21 48 16" stroke="#7a4a2b" stroke-width="4" fill="none" stroke-linecap="round"/>' + LEAF(43, 18, 0) + '<g fill="#e07b12"><circle cx="24" cy="40" r="1.8"/><circle cx="34" cy="32" r="1.8"/><circle cx="20" cy="56" r="1.8"/><circle cx="32" cy="50" r="1.8"/><circle cx="30" cy="68" r="1.8"/></g><circle cx="68" cy="68" r="28" fill="#ff962b"/><circle cx="68" cy="68" r="24.5" fill="#fff3dc"/><g fill="#ffab3d">' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0-3.5-7.5-19Q0-24.5 7.5-19z" transform="translate(68 68) rotate(${a})"/>`).join('') + '</g>',
+  mango: STEM('M66 22Q68 14 74 9') + LEAF(68, 17, 30) + '<path d="M66 20C90 26 96 52 84 72 70 94 38 98 18 86 6 78 8 68 20 62 38 52 40 16 66 20z" fill="#ffc02e"/><path d="M66 20C84 24 92 42 88 60 80 40 64 32 52 27 56 21 60 19 66 20z" fill="#ff9d3a" opacity=".75"/><path d="M30 76Q48 74 58 56" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/>',
+  watermelon: '<g transform="translate(0 -13)"><path d="M4 34A46 46 0 0 0 96 34z" transform="translate(0 6)" fill="#2e9e4f"/><path d="M10 34A40 40 0 0 0 90 34z" transform="translate(0 6)" fill="#e6f7c8"/><path d="M14.5 34A35.5 35.5 0 0 0 85.5 34z" transform="translate(0 6)" fill="#ff4f5e"/><g fill="#3a2222"><ellipse cx="34" cy="50" rx="2.6" ry="4.2"/><ellipse cx="50" cy="48" rx="2.6" ry="4.2"/><ellipse cx="66" cy="50" rx="2.6" ry="4.2"/><ellipse cx="42" cy="61" rx="2.6" ry="4.2"/><ellipse cx="58" cy="61" rx="2.6" ry="4.2"/></g></g>',
+  papaya: '<g transform="rotate(28 50 50)"><path d="M50 2C60 2 64 14 68 28 74 46 80 54 78 70 76 88 64 98 50 98S24 88 22 70C20 54 26 46 32 28 36 14 40 2 50 2z" fill="#6fae3a"/><path d="M50 7C57 7 60 17 64 31 69 47 75 56 73 70 71 85 62 93 50 93S29 85 27 70C25 56 31 47 36 31 40 17 43 7 50 7z" fill="#ff8a3c"/><path d="M50 34C58 44 63 56 62 67 60 79 56 83 50 83S40 79 38 67C37 56 42 44 50 34z" fill="#ffb25e"/><g fill="#33302b"><circle cx="50" cy="46" r="3.4"/><circle cx="46" cy="54" r="3.4"/><circle cx="54" cy="55" r="3.4"/><circle cx="44" cy="63" r="3.4"/><circle cx="51" cy="63" r="3.4"/><circle cx="57" cy="65" r="3.4"/><circle cx="46" cy="72" r="3.4"/><circle cx="54" cy="73" r="3.4"/></g></g>',
+};
+const fruitWord = (id, en, n) => ({ id, en, n, pic: picSvg('-4 -4 108 108', FRUIT_ART[id]) });
 /* a pack may draw its own scene behind the hands; otherwise the word's picture sits there */
 const peekArt = (p, w) => p.peek ? p.peek(w) : picSvg(PEEK_BOX, w.pic.replace('<svg ', '<svg x="-95" y="-100" width="190" height="205" '));
 const PACKS = {
@@ -493,6 +509,10 @@ const PACKS = {
     { id: 'hands', en: 'Hands', n: 'มือ', pic: picSvg('-78 -80 156 140', at(-36, 6, ART.hand) + at(36, 6, ART.hand, -1)) },
     { id: 'feet', en: 'Feet', n: 'เท้า', pic: picSvg('-76 -72 152 137', at(-36, 0, ART.foot, -1) + at(36, 0, ART.foot)) },
   ] },
+  fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍎', c: '#ef476f', bg: '#ffe9d2', modes: ['tap', 'find'], words: [
+    fruitWord('apple', 'Apple', 'แอปเปิล'), fruitWord('banana', 'Banana', 'กล้วย'), fruitWord('orange', 'Orange', 'ส้ม'),
+    fruitWord('mango', 'Mango', 'มะม่วง'), fruitWord('watermelon', 'Watermelon', 'แตงโม'), fruitWord('papaya', 'Papaya', 'มะละกอ'),
+  ] },
 };
 /* modes: art(pack) is the picture in the menu; run(stage, pack, id) returns a cleanup function */
 /* gives the words in mixed order, all of them before any comes back */
@@ -501,7 +521,8 @@ const move = (st, id) => st.querySelectorAll(`[data-mv="${id}"]`).forEach(g => {
 const MODES = {
   tap: { name: ['Tap & hear', 'แตะแล้วฟัง'], ic: '👆', art: p => `<span class="art six">${p.words.map(w => w.pic).join('')}</span>`, run(st, pack) {
     const heard = new Set(); let timer = 0, tall = null;
-    function draw() {
+    function draw() { // a pack with a scene is tapped inside it; the others show six cards
+      if (!pack.scene) { if (!st.firstChild) st.innerHTML = `<div class="tgrid">${pack.words.map(w => `<button data-word="${w.id}" aria-label="${L(w.en, w.n)}">${w.pic}</button>`).join('')}</div>`; return; }
       const W = st.clientWidth - 16, H = st.clientHeight - 12, t = H > W, sc = pack.scene(t), k = Math.max(.1, Math.min(W / sc.w, H / sc.h));
       if (t !== tall) {
         tall = t;
@@ -514,9 +535,10 @@ const MODES = {
       const btn = e.target.closest('[data-word]');
       if (!btn) { boop(); move(st, 'head'); return; }
       const i = pack.words.findIndex(o => o.id === btn.dataset.word), w = pack.words[i];
-      move(st, w.id); burst(e.clientX, e.clientY, 14); note(i); say(w.en + '!', w.n);
+      if (pack.scene) move(st, w.id); else { btn.classList.remove('bounce'); void btn.offsetWidth; btn.classList.add('bounce'); }
+      burst(e.clientX, e.clientY, 14); note(i); say(w.en + '!', w.n);
       heard.add(w.id); clearTimeout(timer);
-      if (heard.size === pack.words.length) timer = setTimeout(() => { heard.clear(); party(st.querySelector('.kid')); say('Great job!', 'เก่งมาก'); }, 1500);
+      if (heard.size === pack.words.length) timer = setTimeout(() => { heard.clear(); party(st.firstChild); say('Great job!', 'เก่งมาก'); }, 1500);
     };
     draw(); st.addEventListener('pointerdown', tap);
     const ro = new ResizeObserver(draw); ro.observe(st);
@@ -832,8 +854,8 @@ const THEMES = [
   { en: 'My Body', th: 'ร่างกาย', e: '🙋', c: '#ff7ac3', game: 'pack-body', song: 'row',
     words: PACKS.body.words.map(w => [w.en, w.n]),
     acts: ['ยืนหน้ากระจก ชี้อวัยวะด้วยกัน “Touch your nose!”', 'จุ่มมือในสีสำหรับเด็กแล้วปั๊มลงกระดาษ นับนิ้วด้วยกัน', 'เล่นจับตามคำสั่ง: จับหัว จับเท้า จับท้อง ยิ่งเร็วยิ่งสนุก', 'อาบน้ำตุ๊กตา แล้วบอกชื่ออวัยวะที่ถู', 'วาดรอบตัวลูกบนกระดาษแผ่นใหญ่ แล้วช่วยกันเติมตา จมูก ปาก'] },
-  { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'count', song: 'buns',
-    words: [['Apple', 'แอปเปิล'], ['Banana', 'กล้วย'], ['Orange', 'ส้ม'], ['Mango', 'มะม่วง'], ['Watermelon', 'แตงโม'], ['Papaya', 'มะละกอ']],
+  { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'count', pack: 'fruits', song: 'buns',
+    words: PACKS.fruits.words.map(w => [w.en, w.n]),
     acts: ['ให้ลูกจับ ดม และบอกชื่อผลไม้จริง 2–3 ชนิด', 'ให้ลูกลองปอกกล้วยเอง แล้วกินด้วยกัน (หั่นชิ้นเล็กกันสำลัก)', 'ช่วยกันล้างผลไม้ในกะละมัง', 'เล่นขายของ: วางผลไม้ของเล่นแล้วซื้อขายกัน “One banana, please!”', 'ผ่าผลไม้ให้ดูข้างใน (ผู้ใหญ่ใช้มีด) แล้วชี้เมล็ด'] },
   { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', song: 'row',
     words: [['Car', 'รถยนต์'], ['Bus', 'รถเมล์'], ['Truck', 'รถบรรทุก'], ['Boat', 'เรือ'], ['Plane', 'เครื่องบิน'], ['Train', 'รถไฟ']],
