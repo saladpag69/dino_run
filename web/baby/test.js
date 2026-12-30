@@ -39,7 +39,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   }
   const jobs = [];
   for (const [size, w, h] of [['portrait', 360, 640], ['landscape', 844, 390]]) jobs.push(guard(size, async () => {
-    const p = await open(size, w, h), n = await p.locator('.tile').count(); ok(n >= 7 && n <= 8, `${size}: ${n} home tiles (must be 7-8)`);
+    const p = await open(size, w, h), n = await p.locator('.tile').count(); ok(n >= 8, `${size}: only ${n} home tiles`); const names = await p.locator('.tile b').allTextContents(); ok(new Set(names).size === n, `${size}: two home tiles share a name`);
     for (let i = 0; i < n; i++) { const name = `${size} tile ${i + 1} ${await p.locator('.tile b').nth(i).textContent()}`; await guard(name, async () => { await p.locator('.tile').nth(i).tap(); await mash(p, name); }); if (!await p.isVisible('#home')) { await p.reload(); await p.waitForSelector('.tile'); } }
   }));
   jobs.push(guard('plan', async () => { // every day of the year renders and is different
@@ -57,7 +57,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
       await p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() - k * 7); localStorage.setItem('kids-plan-start', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); }, k);
       await p.reload(); await p.waitForSelector('.tile'); const tile = p.locator('.tile').last(), name = `${size} week ${k + 1} ${await tile.locator('small').textContent()}`;
       await tile.tap(); await p.waitForTimeout(200); ok(await p.$eval('#stage', s => s.childElementCount > 0 || !!document.querySelector('#cap').textContent), `${name}: this week opens nothing`);
-      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++;
+      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++; ok((await p.locator('.tile b').allTextContents()).includes(name.split(/week \d+ /)[1]), `${name}: pack has no home tile of its own`);
       ok(await p.$eval('#stage', s => { const o = s.getBoundingClientRect(); return [...s.querySelectorAll('.mode, .mode svg, .mode b')].every(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.top >= o.top && r.left >= 0 && r.bottom <= o.bottom && r.right <= o.right; }); }), `${name}: menu does not fit on the screen`); await mash(p, name);
       for (let m = 0; m < modes; m++) {
         await tile.tap(); await p.locator('.pmenu .mode').nth(m).tap(); await p.waitForTimeout(200);

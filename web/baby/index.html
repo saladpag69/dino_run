@@ -501,7 +501,7 @@ const fruitWord = (id, en, n) => ({ id, en, n, pic: picSvg('-4 -4 108 108', FRUI
 /* a pack may draw its own scene behind the hands; otherwise the word's picture sits there */
 const peekArt = (p, w) => p.peek ? p.peek(w) : picSvg(PEEK_BOX, w.pic.replace('<svg ', '<svg x="-95" y="-100" width="190" height="205" '));
 const PACKS = {
-  body: { name: ['My Body', 'ร่างกาย'], pic: '🙋', c: '#ff7ac3', bg: '#e3f6d8', modes: ['tap', 'find', 'peek'], scene: childScene, peek: bodyPeek, words: [
+  body: { name: ['My Body', 'ร่างกาย'], pic: '🙋', c: '#7a9e2e', bg: '#e3f6d8', modes: ['tap', 'find', 'peek'], scene: childScene, peek: bodyPeek, words: [
     { id: 'head', en: 'Head', n: 'หัว', shows: ['eyes', 'nose', 'mouth'], pic: picSvg('-150 -145 300 270', face()) },
     { id: 'eyes', en: 'Eyes', n: 'ตา', pic: picSvg('-62 -56 124 112', '<rect x="-60" y="-38" width="120" height="76" rx="36" fill="' + SKIN + '"/>' + at(-28, 0, ART.eye) + at(28, 0, ART.eye)) },
     { id: 'nose', en: 'Nose', n: 'จมูก', pic: picSvg('-75 -68 150 135', '<circle r="62" fill="' + SKIN + '"/>' + at(0, 0, ART.nose, 2, 2)) },
@@ -509,7 +509,7 @@ const PACKS = {
     { id: 'hands', en: 'Hands', n: 'มือ', pic: picSvg('-78 -80 156 140', at(-36, 6, ART.hand) + at(36, 6, ART.hand, -1)) },
     { id: 'feet', en: 'Feet', n: 'เท้า', pic: picSvg('-76 -72 152 137', at(-36, 0, ART.foot, -1) + at(36, 0, ART.foot)) },
   ] },
-  fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍎', c: '#ef476f', bg: '#ffe9d2', modes: ['tap', 'find'], words: [
+  fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍉', c: '#c2417c', bg: '#ffe9d2', modes: ['tap', 'find'], words: [
     fruitWord('apple', 'Apple', 'แอปเปิล'), fruitWord('banana', 'Banana', 'กล้วย'), fruitWord('orange', 'Orange', 'ส้ม'),
     fruitWord('mango', 'Mango', 'มะม่วง'), fruitWord('watermelon', 'Watermelon', 'แตงโม'), fruitWord('papaya', 'Papaya', 'มะละกอ'),
   ] },
@@ -588,8 +588,8 @@ const MODES = {
     return () => { state = ''; clearTimeout(timer); };
   } },
 };
-/* a pack is a game that starts with a small picture menu of its modes; it never gets its own home tile */
-const packGame = (id, p) => ({ id: 'pack-' + id, pack: true, pic: p.pic, name: p.name, c: p.c, bg: p.bg, mount(st) {
+/* a pack is a game that starts with a small picture menu of its modes; each one gets its own home tile */
+const packGame = (id, p) => ({ id: 'pack-' + id, pic: p.pic, name: p.name, skill: [`${p.modes.length} games`, `${p.modes.length} เกม`], c: p.c, bg: p.bg, mount(st) {
   let stop = null;
   st.innerHTML = `<div class="pmenu">${p.modes.map(m => `<button class="mode" data-m="${m}">${MODES[m].art(p)}<b>${MODES[m].ic} ${esc(L(...MODES[m].name))}</b></button>`).join('')}</div>`;
   say(p.name[0] + '!', p.name[1]);
@@ -809,11 +809,11 @@ function applyLang() {
   $('brkGo').textContent = L('Hold: 10 more minutes', 'กดค้าง: เล่นต่ออีก 10 นาที');
   renderGrid();
 }
-/* 7 games + "this week": the plan's current theme. `pack` on a theme opens an unfinished pack here only; `game: 'pack-…'` links it in the plan too */
+/* every game, every pack, then "this week": the plan's current theme. `pack` on a theme opens an unfinished pack here only; `game: 'pack-…'` links it in the plan too */
 function renderGrid() {
   const k = lang === 'en' ? 0 : 1, th = dayPlan(todayIndex()).th;
   const tile = (g, i) => `<button class="tile" style="--c:${g.c}" data-i="${i}"><span class="pic">${g.pic}</span><b>${g.name[k]}</b><small>${g.skill[k]}</small></button>`;
-  $('grid').innerHTML = GAMES.map((g, i) => g.pack ? '' : tile(g, i)).join('')
+  $('grid').innerHTML = GAMES.map(tile).join('')
     + tile({ c: '#5b4bd6', pic: th.e, name: ['This week', 'สัปดาห์นี้'], skill: [th.en, th.th] }, GAME_IDX(th.pack ? 'pack-' + th.pack : th.game));
 }
 $('lang').addEventListener('click', () => { lang = lang === 'en' ? 'th' : 'en'; try { localStorage.setItem('kids-lang', lang); } catch (e) {} applyLang(); });

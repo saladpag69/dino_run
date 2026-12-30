@@ -21,7 +21,7 @@ The owner (26 Dec 2026) asked for one improvement a day, deployed automatically 
 - Every tap answers with sound or motion. A wrong tap only wobbles; then help (after 2 misses, make the right one glow).
 - Same six words come back in every game of a theme. Repetition is the point.
 - Every word needs English, Thai, a clear picture and correct spelling in both. If the emoji is ambiguous, draw an SVG.
-- Home keeps at most 8 tiles. Theme games open from the "this week" tile and the 365-day plan, never as extra tiles.
+- Every new game is shown on the home page (owner, 30 Dec 2026): each theme pack gets its own tile, a new mode shows inside its pack's menu. "This week" stays the last tile.
 - Nothing leaves the device: no analytics, no accounts, no outside requests except Google Fonts.
 - Keep saved data working: never rename `kids-*` localStorage keys.
 - Songs must be traditional / public domain; melodies generated in code.

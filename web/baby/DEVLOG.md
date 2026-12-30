@@ -1,5 +1,10 @@
 # Little Learners devlog
 
+## 2026-12-30 (owner's request): new games on the home page
+- My Body and Fruits have their own home tiles; later packs get one automatically. "This week" stays last. This replaces the rule of at most 8 home tiles, so the gate's 7-8 tile check is now: at least 8, no two with the same name, and every pack has its own tile.
+- Tested: full gate; both tiles opened from home, with screenshots at 360x640, 844x390 and 768x1024.
+- Not tested: real phones, real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-30: Fruits pack, tap & hear and find it
 - Second theme pack: apple, banana, orange, mango, watermelon, papaya. All six are drawn in SVG, because no emoji shows a papaya and the others differ from phone to phone.
 - Tap & hear now also works for packs without a scene: six picture cards, two by three when upright, three by two when wide. "Find it" needed no change.
