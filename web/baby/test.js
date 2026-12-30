@@ -85,6 +85,18 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
           for (let r = 0; r < 6; r++) { const before = await p.textContent('#cap'); await p.locator('.peek').tap(); const c = await p.textContent('#cap'); ok(c !== before && /Peekaboo|จ๊ะเอ๋/.test(c), `${name} peekaboo ${r + 1}: nothing revealed`); seen.add(c); await p.waitForFunction(b => document.querySelector('#cap').textContent === b, before); }
           ok(seen.size === 6, `${name}: peekaboo showed ${seen.size} of 6 words`);
         }
+        if (await p.locator('.feed').count()) { // feeding: tapping works, dragging works, a drop elsewhere goes back, all six words get eaten and come again
+          const f = `${name} feeding`, seen = new Set(), cap = () => p.textContent('#cap'), food = p.locator('.tray [data-word]'), hungry = await cap();
+          const drag = async to => { const a = await food.first().boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(to.x, to.y, { steps: 6 }); await p.mouse.up(); };
+          const st = await p.locator('#stage').boundingBox(), first = await food.first().getAttribute('data-word'); await drag({ x: st.x + st.width - 4, y: st.y + st.height - 4 }); await p.waitForTimeout(450);
+          ok(!/Yum|อร่อย/.test(await cap()) && await food.first().getAttribute('data-word') === first, `${f}: a drop beside the monkey was eaten`);
+          for (let r = 0; r < 6; r++) {
+            ok(await food.count() === Math.min(3, 6 - r), `${f}: ${await food.count()} pictures before bite ${r + 1}`);
+            if (r % 2) { const k = await p.locator('.monkey').boundingBox(); await drag({ x: k.x + k.width / 2, y: k.y + k.height / 2 }); } else { const a = await food.first().boundingBox(); await p.touchscreen.tap(a.x + a.width / 2, a.y + a.height / 2); }
+            const c = await cap(); ok(/Yum|อร่อย/.test(c), `${f}: bite ${r + 1} was not eaten`); seen.add(c); await p.waitForTimeout(450);
+          }
+          ok(seen.size === 6, `${f}: ${seen.size} of 6 words eaten`); await p.waitForFunction(h => document.querySelector('#cap').textContent === h && document.querySelectorAll('.tray [data-word]').length === 3, hungry);
+        }
         await mash(p, `${name} mode ${m + 1}`);
       }
     }

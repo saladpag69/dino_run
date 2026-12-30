@@ -1,5 +1,12 @@
 # Little Learners devlog
 
+## 2026-12-31: feed the monkey, and Fruits joins the 365-day plan
+- New pack mode `feed`: a drawn monkey says "I'm hungry!". Drag a fruit to it or just tap the fruit: "Banana! Yum yum!". Three fruits at a time, every choice is right; one dropped elsewhere slides back and says its name. After all six: "All gone! Thank you!" and a new round.
+- The plan's Fruits weeks (week 6, then every 13 weeks) now open this pack instead of Counting. Counting stays on the home page.
+- Gate: feeding must work by tap and by drag, a drop elsewhere must not be eaten, all six words must be eaten and come back.
+- Tested: full gate; a whole round at 360x640, 320x568, 844x390 (Thai), 568x320 and 768x1024 (Thai), opened from the plan and from home, with screenshots.
+- Not tested: real phones and real fingers (dragging was tested with a mouse), real speech and sound, the Mali web font (blocked here).
+
 ## 2026-12-30 (owner's request): new games on the home page
 - My Body and Fruits have their own home tiles; later packs get one automatically. "This week" stays last. This replaces the rule of at most 8 home tiles, so the gate's 7-8 tile check is now: at least 8, no two with the same name, and every pack has its own tile.
 - Tested: full gate; both tiles opened from home, with screenshots at 360x640, 844x390 and 768x1024.

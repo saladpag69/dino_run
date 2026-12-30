@@ -99,6 +99,22 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .mode .duo i{position:absolute;right:0;bottom:-6px;font-size:52px;line-height:1;font-style:normal}
 .mode b{font-size:20px;line-height:1.15}
 @media(orientation:portrait){.pmenu{flex-direction:column}.mode{flex-direction:row}.mode .art{height:100%;width:auto;flex:1.9 1 0}.mode b{flex:1 1 0}}
+.mode .pair{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.5fr)}
+.feed{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:4px 14px 18px}
+.monkey{flex:1 1 0;min-height:0;background:none;padding:0;touch-action:none}
+.monkey svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.tray{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:clamp(96px,24vh,190px);width:100%;max-width:640px;margin:0 auto;position:relative;z-index:2}
+@media(orientation:landscape){.feed{flex-direction:row;align-items:center}.monkey{height:100%}.tray{flex:1.3 1 0;height:min(100%,190px);margin:0}}
+.tray button{background:#fff;border-radius:28px;padding:10px;box-shadow:0 5px 0 #0002;touch-action:none}
+.tray button:empty{visibility:hidden}
+.food{display:block;width:100%;height:100%;position:relative;pointer-events:none}
+.food svg{width:100%;height:100%;display:block}
+.food.back,.food.fly{transition:transform .3s ease-in}.food.held{filter:drop-shadow(0 10px 6px #0003)}
+.mk-smile{display:none}.full .mk-smile{display:block}.full .mk-open{display:none}
+.mk-open{transform-box:fill-box;transform-origin:center;transition:transform .2s}.want .mk-open{transform:scale(1.3)}
+.chew .mk-open{animation:chew .3s 3}.full .mk-all,.hop .mk-all{animation:hop .5s 2}
+@keyframes chew{50%{transform:scaleY(.25)}}
+@keyframes hop{40%{transform:translateY(-10px)}}
 .peek{position:absolute;inset:0;width:100%;height:100%;background:none;padding:4px 8px 12px;touch-action:none}
 .peek .box,.peeks{position:relative;display:block;width:100%;height:100%}
 .peek .box>*,.peeks>*{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
@@ -498,6 +514,8 @@ const FRUIT_ART = {
   papaya: '<g transform="rotate(28 50 50)"><path d="M50 2C60 2 64 14 68 28 74 46 80 54 78 70 76 88 64 98 50 98S24 88 22 70C20 54 26 46 32 28 36 14 40 2 50 2z" fill="#6fae3a"/><path d="M50 7C57 7 60 17 64 31 69 47 75 56 73 70 71 85 62 93 50 93S29 85 27 70C25 56 31 47 36 31 40 17 43 7 50 7z" fill="#ff8a3c"/><path d="M50 34C58 44 63 56 62 67 60 79 56 83 50 83S40 79 38 67C37 56 42 44 50 34z" fill="#ffb25e"/><g fill="#33302b"><circle cx="50" cy="46" r="3.4"/><circle cx="46" cy="54" r="3.4"/><circle cx="54" cy="55" r="3.4"/><circle cx="44" cy="63" r="3.4"/><circle cx="51" cy="63" r="3.4"/><circle cx="57" cy="65" r="3.4"/><circle cx="46" cy="72" r="3.4"/><circle cx="54" cy="73" r="3.4"/></g></g>',
 };
 const fruitWord = (id, en, n) => ({ id, en, n, pic: picSvg('-4 -4 108 108', FRUIT_ART[id]) });
+/* a hungry monkey: open mouth while it waits, a smile when it is full */
+const MONKEY = `<svg viewBox="-115 -112 230 262" aria-hidden="true"><g class="mk-all"><path d="M-52 92Q-96 96-88 136M52 92Q96 96 88 136" stroke="#8a5a3c" stroke-width="22" stroke-linecap="round" fill="none"/><ellipse cy="112" rx="58" ry="46" fill="#8a5a3c"/><ellipse cy="116" rx="38" ry="33" fill="#f3d2a8"/><g><circle cx="-84" cy="-14" r="25" fill="#8a5a3c"/><circle cx="84" cy="-14" r="25" fill="#8a5a3c"/><circle cx="-84" cy="-14" r="14" fill="#f3b8a0"/><circle cx="84" cy="-14" r="14" fill="#f3b8a0"/></g><path d="M-6-96Q-14-108-22-106M4-97Q6-110 16-108" stroke="#8a5a3c" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cy="-14" rx="80" ry="82" fill="#8a5a3c"/><path d="M0-52C18-76 62-62 58-22 78 0 70 60 0 62-70 60-78 0-58-22-62-62-18-76 0-52z" fill="#f3d2a8"/><g fill="#3b2620"><circle cx="-26" cy="-26" r="12"/><circle cx="26" cy="-26" r="12"/></g><g fill="#fff"><circle cx="-22" cy="-31" r="4.5"/><circle cx="30" cy="-31" r="4.5"/></g><g fill="#c98f6b"><circle cx="-6" cy="-3" r="3"/><circle cx="6" cy="-3" r="3"/></g><g fill="#ff9d8f88"><circle cx="-48" cy="6" r="11"/><circle cx="48" cy="6" r="11"/></g><g class="mk-open"><ellipse cy="30" rx="25" ry="20" fill="#a8324a"/><ellipse cy="41" rx="15" ry="8" fill="#ff8fa3"/></g><path class="mk-smile" d="M-28 22Q0 52 28 22" stroke="#a8324a" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>`;
 /* a pack may draw its own scene behind the hands; otherwise the word's picture sits there */
 const peekArt = (p, w) => p.peek ? p.peek(w) : picSvg(PEEK_BOX, w.pic.replace('<svg ', '<svg x="-95" y="-100" width="190" height="205" '));
 const PACKS = {
@@ -509,7 +527,7 @@ const PACKS = {
     { id: 'hands', en: 'Hands', n: 'มือ', pic: picSvg('-78 -80 156 140', at(-36, 6, ART.hand) + at(36, 6, ART.hand, -1)) },
     { id: 'feet', en: 'Feet', n: 'เท้า', pic: picSvg('-76 -72 152 137', at(-36, 0, ART.foot, -1) + at(36, 0, ART.foot)) },
   ] },
-  fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍉', c: '#c2417c', bg: '#ffe9d2', modes: ['tap', 'find'], words: [
+  fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍉', c: '#c2417c', bg: '#ffe9d2', modes: ['tap', 'find', 'feed'], words: [
     fruitWord('apple', 'Apple', 'แอปเปิล'), fruitWord('banana', 'Banana', 'กล้วย'), fruitWord('orange', 'Orange', 'ส้ม'),
     fruitWord('mango', 'Mango', 'มะม่วง'), fruitWord('watermelon', 'Watermelon', 'แตงโม'), fruitWord('papaya', 'Papaya', 'มะละกอ'),
   ] },
@@ -586,6 +604,49 @@ const MODES = {
     });
     hide();
     return () => { state = ''; clearTimeout(timer); };
+  } },
+  feed: { name: ['Feed the monkey', 'ป้อนลิง'], ic: '🐵', art: p => `<span class="art pair">${p.words[1].pic}${MONKEY}</span>`, run(st, pack) {
+    // drag a picture to the monkey, or just tap it. Every choice is right; dropped elsewhere it slides back.
+    let left = [], eaten = 0, alive = true; const timers = new Set();
+    const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (alive) f(); }, ms); timers.add(t); };
+    st.innerHTML = `<div class="feed"><button class="monkey" aria-label="${L('Monkey', 'ลิง')}">${MONKEY}</button><div class="tray"><button></button><button></button><button></button></div></div>`;
+    const mk = st.querySelector('.monkey'), slots = [...st.querySelectorAll('.tray button')];
+    const pulse = (c, ms) => { mk.classList.remove(c); void mk.offsetWidth; mk.classList.add(c); later(() => mk.classList.remove(c), ms); };
+    const fill = b => { const w = left.pop(); b.word = w || null; b.busy = false; if (!w) { b.innerHTML = ''; b.removeAttribute('data-word'); return; } b.dataset.word = w.id; b.setAttribute('aria-label', L(w.en, w.n)); b.innerHTML = `<span class="food">${w.pic}</span>`; };
+    const hungry = () => { eaten = 0; left = shuffle(pack.words); mk.classList.remove('full'); slots.forEach(fill); say('I’m hungry!', 'หิวจังเลย'); };
+    const near = e => { const r = mk.getBoundingClientRect(); return e.clientX > r.left - 20 && e.clientX < r.right + 20 && e.clientY > r.top - 20 && e.clientY < r.bottom + 10; };
+    function eat(b, dx, dy) {
+      const w = b.word, food = b.firstChild; b.busy = true;
+      const [mx, my] = center(mk.querySelector('.mk-open')), [bx, by] = center(b);
+      food.style.transform = `translate(${dx}px,${dy}px)`; void food.offsetWidth; food.className = 'food fly'; food.style.transform = `translate(${mx - bx}px,${my - by}px) scale(.15)`;
+      say(`${w.en}! Yum yum!`, `${w.n} อร่อยจัง`); note(pack.words.indexOf(w));
+      later(() => {
+        burst(mx, my, 16); pulse('chew', 900); [0, .3, .6].forEach(d => tone(190, .12, 'triangle', .2, d, 130)); fill(b);
+        if (++eaten === pack.words.length) later(() => { mk.classList.add('full'); party(mk); say('All gone! Thank you!', 'หมดแล้ว ขอบคุณนะ'); later(hungry, 3200); }, 1300);
+      }, 320);
+    }
+    slots.forEach(b => {
+      let id = null, x0 = 0, y0 = 0, far = false;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (!b.word || b.busy || id !== null) return;
+        id = e.pointerId; x0 = e.clientX; y0 = e.clientY; far = false; try { b.setPointerCapture(id); } catch (x) {}
+        b.firstChild.className = 'food held'; note(pack.words.indexOf(b.word));
+      });
+      b.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.hypot(dx, dy) > 24) far = true;
+        b.firstChild.style.transform = `translate(${dx}px,${dy}px) scale(1.1)`; mk.classList.toggle('want', near(e));
+      });
+      const drop = e => {
+        if (e.pointerId !== id) return; id = null; mk.classList.remove('want');
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (e.type === 'pointerup' && (!far || near(e))) { eat(b, dx, dy); return; }
+        b.firstChild.className = 'food back'; b.firstChild.style.transform = ''; boop(); say(b.word.en + '!', b.word.n);
+      };
+      b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', drop);
+    });
+    mk.addEventListener('pointerdown', e => { e.preventDefault(); boop(); pulse('hop', 1000); if (!mk.classList.contains('full') && eaten < pack.words.length) say('I’m hungry!', 'หิวจังเลย'); });
+    hungry();
+    return () => { alive = false; timers.forEach(clearTimeout); };
   } },
 };
 /* a pack is a game that starts with a small picture menu of its modes; each one gets its own home tile */
@@ -854,7 +915,7 @@ const THEMES = [
   { en: 'My Body', th: 'ร่างกาย', e: '🙋', c: '#ff7ac3', game: 'pack-body', song: 'row',
     words: PACKS.body.words.map(w => [w.en, w.n]),
     acts: ['ยืนหน้ากระจก ชี้อวัยวะด้วยกัน “Touch your nose!”', 'จุ่มมือในสีสำหรับเด็กแล้วปั๊มลงกระดาษ นับนิ้วด้วยกัน', 'เล่นจับตามคำสั่ง: จับหัว จับเท้า จับท้อง ยิ่งเร็วยิ่งสนุก', 'อาบน้ำตุ๊กตา แล้วบอกชื่ออวัยวะที่ถู', 'วาดรอบตัวลูกบนกระดาษแผ่นใหญ่ แล้วช่วยกันเติมตา จมูก ปาก'] },
-  { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'count', pack: 'fruits', song: 'buns',
+  { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'pack-fruits', song: 'buns',
     words: PACKS.fruits.words.map(w => [w.en, w.n]),
     acts: ['ให้ลูกจับ ดม และบอกชื่อผลไม้จริง 2–3 ชนิด', 'ให้ลูกลองปอกกล้วยเอง แล้วกินด้วยกัน (หั่นชิ้นเล็กกันสำลัก)', 'ช่วยกันล้างผลไม้ในกะละมัง', 'เล่นขายของ: วางผลไม้ของเล่นแล้วซื้อขายกัน “One banana, please!”', 'ผ่าผลไม้ให้ดูข้างใน (ผู้ใหญ่ใช้มีด) แล้วชี้เมล็ด'] },
   { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', song: 'row',
