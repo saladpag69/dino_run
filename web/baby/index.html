@@ -297,11 +297,16 @@ function findVoice() {
 }
 try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* en: English text, th: Thai text. Shows the chosen language big and the other small. */
-function say(en, th) {
+/* en: English text, th: Thai text. Shows the chosen language big and the other small. wait: ms before speaking, so a sound is heard first */
+let sayTimer = 0;
+function say(en, th, wait = 0) {
+  clearTimeout(sayTimer);
   const main = lang === 'en' ? en : th, sub = lang === 'en' ? th : en;
   $('cap').innerHTML = esc(main) + (sub ? `<span class="sub">${esc(sub)}</span>` : '');
   const voice = voices[lang]; if (!voice) return;
+  if (wait) { try { speechSynthesis.cancel(); } catch (e) {} sayTimer = setTimeout(() => speak(main, voice), wait); } else speak(main, voice);
+}
+function speak(main, voice) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(main); u.voice = voice; u.lang = voice.lang; u.rate = lang === 'en' ? .8 : .85; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
 }
 
@@ -514,6 +519,27 @@ const FRUIT_ART = {
   papaya: '<g transform="rotate(28 50 50)"><path d="M50 2C60 2 64 14 68 28 74 46 80 54 78 70 76 88 64 98 50 98S24 88 22 70C20 54 26 46 32 28 36 14 40 2 50 2z" fill="#6fae3a"/><path d="M50 7C57 7 60 17 64 31 69 47 75 56 73 70 71 85 62 93 50 93S29 85 27 70C25 56 31 47 36 31 40 17 43 7 50 7z" fill="#ff8a3c"/><path d="M50 34C58 44 63 56 62 67 60 79 56 83 50 83S40 79 38 67C37 56 42 44 50 34z" fill="#ffb25e"/><g fill="#33302b"><circle cx="50" cy="46" r="3.4"/><circle cx="46" cy="54" r="3.4"/><circle cx="54" cy="55" r="3.4"/><circle cx="44" cy="63" r="3.4"/><circle cx="51" cy="63" r="3.4"/><circle cx="57" cy="65" r="3.4"/><circle cx="46" cy="72" r="3.4"/><circle cx="54" cy="73" r="3.4"/></g></g>',
 };
 const fruitWord = (id, en, n) => ({ id, en, n, pic: picSvg('-4 -4 108 108', FRUIT_ART[id]) });
+/* vehicles, drawn from the side in a 120 x 100 box, all driving to the right */
+const WHEEL = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#33303d"/><circle r="${r * .5}" fill="#d9dce5"/></g>`;
+const GLASS = '#cdeefc';
+const RIDE_ART = {
+  car: `<path d="M8 74V58Q8 50 18 48L30 46 42 28Q45 23 52 23H74Q80 23 84 28L97 46 106 49Q114 52 114 60V74Q114 78 110 78H12Q8 78 8 74z" fill="#f0424f"/><path d="M40 46 49 32Q50 30 53 30H60V46zM66 30H73Q76 30 78 33L87 46H66z" fill="${GLASS}"/><path d="M66 53H74" stroke="#a81f33" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="109" cy="60" rx="5" ry="5" fill="#ffe27a"/><rect x="7" y="56" width="5" height="9" rx="2.5" fill="#a81f33"/>${WHEEL(33, 78, 13)}${WHEEL(88, 78, 13)}`,
+  bus: `<rect x="4" y="18" width="112" height="60" rx="11" fill="#ffb81f"/><rect x="4" y="56" width="112" height="7" fill="#e8860c"/><g fill="${GLASS}"><rect x="11" y="27" width="17" height="20" rx="4"/><rect x="32" y="27" width="17" height="20" rx="4"/><rect x="53" y="27" width="17" height="20" rx="4"/><path d="M98 27H107Q112 27 112 33V47H98z"/></g><rect x="76" y="27" width="17" height="47" rx="4" fill="${GLASS}"/><path d="M84.5 27V74" stroke="#e8860c" stroke-width="2.5"/><circle cx="112" cy="60" r="3.5" fill="#fff3b8"/>${WHEEL(28, 79, 12)}${WHEEL(102, 79, 11)}`,
+  truck: `<rect x="4" y="16" width="70" height="54" rx="5" fill="#fff6e3" stroke="#d8c49a" stroke-width="3"/><path d="M18 27V59M32 27V59M46 27V59M60 27V59" stroke="#e6d5ae" stroke-width="3" stroke-linecap="round"/><path d="M78 30H96Q101 30 103 34L111 50Q116 52 116 58V74H78z" fill="#2fae66"/><path d="M85 37H94Q97 37 98 39L104 51H85z" fill="${GLASS}"/><rect x="4" y="70" width="112" height="8" rx="3" fill="#55516b"/><circle cx="112" cy="62" r="4" fill="#ffe27a"/>${WHEEL(24, 79, 12)}${WHEEL(52, 79, 12)}${WHEEL(96, 79, 12)}`,
+  boat: '<path d="M57 10V64" stroke="#7a4a2b" stroke-width="5" stroke-linecap="round"/><path d="M62 12Q92 32 97 56H62z" fill="#ff6b6b"/><path d="M52 20Q34 38 26 56H52z" fill="#ffd23f"/><path d="M8 62H112Q106 84 92 86H30Q14 84 8 62z" fill="#8a5a3c"/><path d="M9 62H111L109 69H11z" fill="#c98f5b"/><path d="M0 84Q10 76 20 84T40 84 60 84 80 84 100 84 120 84V100H0z" fill="#3aa8ff"/><path d="M8 93Q16 87 24 93M50 94Q58 88 66 94M90 93Q98 87 106 93" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  plane: `<path d="M12 22H25L42 46H18z" fill="#2f6fde"/><path d="M50 44 40 18H52L74 44z" fill="#9db7d8"/><path d="M14 44H86Q116 46 116 58 116 68 92 68H40Q18 66 14 44z" fill="#f4f7fc" stroke="#b9c8dd" stroke-width="2.5"/><path d="M94 48Q106 50 110 56H94z" fill="${GLASS}" stroke="#8fb4cf" stroke-width="1.5"/><g fill="#6cc3ee"><circle cx="44" cy="54" r="3.6"/><circle cx="56" cy="54" r="3.6"/><circle cx="68" cy="54" r="3.6"/><circle cx="80" cy="54" r="3.6"/></g><path d="M52 60H78L52 88H38z" fill="#2f6fde"/>`,
+  train: `<g fill="#c9cfdb"><circle cx="84" cy="10" r="6"/><circle cx="72" cy="6" r="4.5"/></g><path d="M86 20H102L99 40H89z" fill="#3d3852"/><rect x="40" y="38" width="70" height="32" rx="14" fill="#7a4fe0"/><rect x="8" y="22" width="42" height="48" rx="5" fill="#e8455a"/><rect x="3" y="16" width="52" height="9" rx="4.5" fill="#3d3852"/><rect x="16" y="32" width="25" height="18" rx="4" fill="${GLASS}"/><path d="M66 38V70M80 38V70" stroke="#ffd23f" stroke-width="4"/><circle cx="108" cy="50" r="5" fill="#ffe27a"/><path d="M104 70H112L119 88H100z" fill="#ffb81f"/><rect x="6" y="68" width="100" height="7" rx="3" fill="#3d3852"/>${WHEEL(28, 78, 14)}${WHEEL(62, 82, 10)}${WHEEL(87, 82, 10)}`,
+};
+/* short, soft sounds: [pitches, length, wave, volume, start, end pitch factor] */
+const RIDE_SND = {
+  car: [[[440, 554], .14, 'square', .05, 0], [[440, 554], .22, 'square', .05, .2]],
+  bus: [[[262, 330], .22, 'triangle', .18, 0], [[262, 330], .34, 'triangle', .18, .28]],
+  truck: [[[98, 131], .75, 'sawtooth', .07, 0, .75], [[196, 247], .35, 'triangle', .16, .35]],
+  boat: [[[147, 185, 220], .9, 'triangle', .13, 0]],
+  plane: [[[170, 255], .95, 'triangle', .14, 0, 2.6]],
+  train: [[[587, 740, 880], .18, 'triangle', .09, 0], [[587, 740, 880], .5, 'triangle', .09, .26]],
+};
+const rideWord = (id, en, n) => ({ id, en, n, pic: picSvg('0 0 120 100', RIDE_ART[id]), snd: () => RIDE_SND[id].forEach(([fs, d, type, v, t, k]) => fs.forEach(f => tone(f, d, type, v, t, k && f * k))) });
 /* a hungry monkey: open mouth while it waits, a smile when it is full */
 const MONKEY = `<svg viewBox="-115 -112 230 262" aria-hidden="true"><g class="mk-all"><path d="M-52 92Q-96 96-88 136M52 92Q96 96 88 136" stroke="#8a5a3c" stroke-width="22" stroke-linecap="round" fill="none"/><ellipse cy="112" rx="58" ry="46" fill="#8a5a3c"/><ellipse cy="116" rx="38" ry="33" fill="#f3d2a8"/><g><circle cx="-84" cy="-14" r="25" fill="#8a5a3c"/><circle cx="84" cy="-14" r="25" fill="#8a5a3c"/><circle cx="-84" cy="-14" r="14" fill="#f3b8a0"/><circle cx="84" cy="-14" r="14" fill="#f3b8a0"/></g><path d="M-6-96Q-14-108-22-106M4-97Q6-110 16-108" stroke="#8a5a3c" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cy="-14" rx="80" ry="82" fill="#8a5a3c"/><path d="M0-52C18-76 62-62 58-22 78 0 70 60 0 62-70 60-78 0-58-22-62-62-18-76 0-52z" fill="#f3d2a8"/><g fill="#3b2620"><circle cx="-26" cy="-26" r="12"/><circle cx="26" cy="-26" r="12"/></g><g fill="#fff"><circle cx="-22" cy="-31" r="4.5"/><circle cx="30" cy="-31" r="4.5"/></g><g fill="#c98f6b"><circle cx="-6" cy="-3" r="3"/><circle cx="6" cy="-3" r="3"/></g><g fill="#ff9d8f88"><circle cx="-48" cy="6" r="11"/><circle cx="48" cy="6" r="11"/></g><g class="mk-open"><ellipse cy="30" rx="25" ry="20" fill="#a8324a"/><ellipse cy="41" rx="15" ry="8" fill="#ff8fa3"/></g><path class="mk-smile" d="M-28 22Q0 52 28 22" stroke="#a8324a" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>`;
 /* a pack may draw its own scene behind the hands; otherwise the word's picture sits there */
@@ -530,6 +556,10 @@ const PACKS = {
   fruits: { name: ['Fruits', 'ผลไม้'], pic: '🍉', c: '#c2417c', bg: '#ffe9d2', modes: ['tap', 'find', 'feed'], words: [
     fruitWord('apple', 'Apple', 'แอปเปิล'), fruitWord('banana', 'Banana', 'กล้วย'), fruitWord('orange', 'Orange', 'ส้ม'),
     fruitWord('mango', 'Mango', 'มะม่วง'), fruitWord('watermelon', 'Watermelon', 'แตงโม'), fruitWord('papaya', 'Papaya', 'มะละกอ'),
+  ] },
+  vehicles: { name: ['Vehicles', 'ยานพาหนะ'], pic: '🚗', c: '#118ab2', bg: '#d9ecf5', modes: ['tap', 'find'], words: [
+    rideWord('car', 'Car', 'รถยนต์'), rideWord('bus', 'Bus', 'รถเมล์'), rideWord('truck', 'Truck', 'รถบรรทุก'),
+    rideWord('boat', 'Boat', 'เรือ'), rideWord('plane', 'Plane', 'เครื่องบิน'), rideWord('train', 'Train', 'รถไฟ'),
   ] },
 };
 /* modes: art(pack) is the picture in the menu; run(stage, pack, id) returns a cleanup function */
@@ -554,7 +584,7 @@ const MODES = {
       if (!btn) { boop(); move(st, 'head'); return; }
       const i = pack.words.findIndex(o => o.id === btn.dataset.word), w = pack.words[i];
       if (pack.scene) move(st, w.id); else { btn.classList.remove('bounce'); void btn.offsetWidth; btn.classList.add('bounce'); }
-      burst(e.clientX, e.clientY, 14); note(i); say(w.en + '!', w.n);
+      burst(e.clientX, e.clientY, 14); if (w.snd) w.snd(); else note(i); say(w.en + '!', w.n, w.snd ? 650 : 0);
       heard.add(w.id); clearTimeout(timer);
       if (heard.size === pack.words.length) timer = setTimeout(() => { heard.clear(); party(st.firstChild); say('Great job!', 'เก่งมาก'); }, 1500);
     };
@@ -889,7 +919,7 @@ function open(i) {
   window.claude?.hot?.snapshot?.(() => ({ game: current, played: playedMs }));
 }
 function goHome() {
-  if (cleanup) cleanup(); cleanup = null; current = null; stopSong();
+  if (cleanup) cleanup(); cleanup = null; current = null; stopSong(); clearTimeout(sayTimer);
   try { speechSynthesis.cancel(); } catch (e) {}
   $('stage').innerHTML = ''; $('play').classList.remove('on'); $('home').classList.add('on'); renderGrid();
 }
@@ -918,8 +948,8 @@ const THEMES = [
   { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'pack-fruits', song: 'buns',
     words: PACKS.fruits.words.map(w => [w.en, w.n]),
     acts: ['ให้ลูกจับ ดม และบอกชื่อผลไม้จริง 2–3 ชนิด', 'ให้ลูกลองปอกกล้วยเอง แล้วกินด้วยกัน (หั่นชิ้นเล็กกันสำลัก)', 'ช่วยกันล้างผลไม้ในกะละมัง', 'เล่นขายของ: วางผลไม้ของเล่นแล้วซื้อขายกัน “One banana, please!”', 'ผ่าผลไม้ให้ดูข้างใน (ผู้ใหญ่ใช้มีด) แล้วชี้เมล็ด'] },
-  { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', song: 'row',
-    words: [['Car', 'รถยนต์'], ['Bus', 'รถเมล์'], ['Truck', 'รถบรรทุก'], ['Boat', 'เรือ'], ['Plane', 'เครื่องบิน'], ['Train', 'รถไฟ']],
+  { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', pack: 'vehicles', song: 'row',
+    words: PACKS.vehicles.words.map(w => [w.en, w.n]),
     acts: ['นั่งดูรถหน้าบ้านแล้วชี้ “Car! Bus! Truck!”', 'ทำรถไฟจากกล่องกระดาษ ผูกเชือกแล้วลากตุ๊กตาไปเที่ยว', 'ทายเสียงยานพาหนะ: บรื้น ปู๊นๆ วี้หว่อ', 'พับเรือกระดาษลอยในกะละมัง (ผู้ใหญ่อยู่ด้วยตลอด)', 'กางแขนเป็นเครื่องบินบินรอบห้อง แล้วลงจอดบนหมอน'] },
   { en: 'Sky & Weather', th: 'ท้องฟ้าและอากาศ', e: '☀️', c: '#f4a261', game: 'balloon', song: 'twinkle',
     words: [['Sun', 'พระอาทิตย์'], ['Moon', 'พระจันทร์'], ['Star', 'ดาว'], ['Cloud', 'เมฆ'], ['Rain', 'ฝน'], ['Wind', 'ลม']],

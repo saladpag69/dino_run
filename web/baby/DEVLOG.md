@@ -1,5 +1,12 @@
 # Little Learners devlog
 
+## 2027-01-01: Vehicles pack, tap & hear and find it
+- Third theme pack, with its own home tile: car, bus, truck, boat, plane, train. Drawn in SVG from the side, all facing right, ready for the road game.
+- Each vehicle has a short, soft sound made in code (horn, rumble, ship's horn, take-off, train whistle). A word can carry a sound (`snd`); its name is spoken 0.65 s later so both can be heard.
+- The "this week" tile opens Vehicles in its plan week (week 7, then every 13 weeks). The plan's own game button still opens Memory that week; linking it is the road game item.
+- Tested: full gate; six words tapped and 9 find-it rounds each at 360x640, 320x568 (Thai), 844x390 (Thai), 568x320 and 768x1024, with screenshots; with a stand-in for the speech engine, that every sound starts and the name follows it.
+- Not tested: how the sounds and the voice really sound, real phones, the Mali web font (blocked here).
+
 ## 2026-12-31: feed the monkey, and Fruits joins the 365-day plan
 - New pack mode `feed`: a drawn monkey says "I'm hungry!". Drag a fruit to it or just tap the fruit: "Banana! Yum yum!". Three fruits at a time, every choice is right; one dropped elsewhere slides back and says its name. After all six: "All gone! Thank you!" and a new round.
 - The plan's Fruits weeks (week 6, then every 13 weeks) now open this pack instead of Counting. Counting stays on the home page.
