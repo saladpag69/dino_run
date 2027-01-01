@@ -15,7 +15,7 @@ Each theme: pack + tap & hear, then "find it", then one playful game. The last o
 - [x] Fruits: pack + tap & hear + find it.
 - [x] Fruits: **feed it** mode (drag the fruit to a hungry monkey; tapping also works). Reusable. Link the plan.
 - [x] Vehicles: pack + tap & hear (friendly generated sounds) + find it.
-- [ ] Vehicles: road game (tap the car, bus or train to send it across the screen). Link the plan.
+- [x] Vehicles: road game (tap the car, bus or train to send it across the screen). Link the plan.
 - [ ] Sky & Weather: pack + tap & hear + find it.
 - [ ] Sky & Weather: peekaboo behind clouds (sun, moon, star, rain). Link the plan.
 - [ ] Family: pack + tap & hear + find it. Use words that suit any family.

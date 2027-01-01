@@ -37,7 +37,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     const bb = await p.locator('#homeBtn').boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(150); ok(await p.isVisible('#play'), `${name}: exits without holding`); await p.waitForTimeout(1250); await p.mouse.up();
     ok(await p.isVisible('#home'), `${name}: cannot get back home`);
   }
-  const jobs = [];
+  const jobs = [], packs = { portrait: 0, landscape: 0 };
   for (const [size, w, h] of [['portrait', 360, 640], ['landscape', 844, 390]]) jobs.push(guard(size, async () => {
     const p = await open(size, w, h), n = await p.locator('.tile').count(); ok(n >= 8, `${size}: only ${n} home tiles`); const names = await p.locator('.tile b').allTextContents(); ok(new Set(names).size === n, `${size}: two home tiles share a name`);
     for (let i = 0; i < n; i++) { const name = `${size} tile ${i + 1} ${await p.locator('.tile b').nth(i).textContent()}`; await guard(name, async () => { await p.locator('.tile').nth(i).tap(); await mash(p, name); }); if (!await p.isVisible('#home')) { await p.reload(); await p.waitForSelector('.tile'); } }
@@ -51,13 +51,13 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     const p = await open('plan games', 390, 844), seen = new Set();
     for (let w = 0; w < 13; w++) { await p.tap('#planBtn'); await p.locator(`.wk[data-w="${w}"]`).tap(); const id = await p.getAttribute('[data-game]', 'data-game'); if (seen.has(id)) { await p.tap('#planBack'); continue; } seen.add(id); await p.tap('[data-game]'); await mash(p, `plan game ${id}`); }
   }));
-  for (const [size, w, h] of [['portrait', 360, 640], ['landscape', 844, 390]]) jobs.push(guard(`this week ${size}`, async () => { // the 8th tile follows the plan; every pack menu, mode and word works
-    const p = await open(`this week ${size}`, w, h); let packs = 0;
-    for (let k = 0; k < 13; k++) {
+  for (const [size, w, h] of [['portrait', 360, 640], ['landscape', 844, 390]]) for (const part of [0, 1, 2]) jobs.push(guard(`this week ${size} ${part + 1}`, async () => { // the 8th tile follows the plan; every pack menu, mode and word works
+    const p = await open(`this week ${size} ${part + 1}`, w, h);
+    for (let k = part; k < 13; k += 3) { // the 13 weeks are shared out over 3 pages to save time
       await p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() - k * 7); localStorage.setItem('kids-plan-start', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); }, k);
       await p.reload(); await p.waitForSelector('.tile'); const tile = p.locator('.tile').last(), name = `${size} week ${k + 1} ${await tile.locator('small').textContent()}`;
       await tile.tap(); await p.waitForTimeout(200); ok(await p.$eval('#stage', s => s.childElementCount > 0 || !!document.querySelector('#cap').textContent), `${name}: this week opens nothing`);
-      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs++; ok((await p.locator('.tile b').allTextContents()).includes(name.split(/week \d+ /)[1]), `${name}: pack has no home tile of its own`);
+      const modes = await p.locator('.pmenu .mode').count(); if (!modes) continue; packs[size]++; ok((await p.locator('.tile b').allTextContents()).includes(name.split(/week \d+ /)[1]), `${name}: pack has no home tile of its own`);
       ok(await p.$eval('#stage', s => { const o = s.getBoundingClientRect(); return [...s.querySelectorAll('.mode, .mode svg, .mode b')].every(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.top >= o.top && r.left >= 0 && r.bottom <= o.bottom && r.right <= o.right; }); }), `${name}: menu does not fit on the screen`); await mash(p, name);
       for (let m = 0; m < modes; m++) {
         await tile.tap(); await p.locator('.pmenu .mode').nth(m).tap(); await p.waitForTimeout(200);
@@ -97,16 +97,23 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
           }
           ok(seen.size === 6, `${f}: ${seen.size} of 6 words eaten`); await p.waitForFunction(h => document.querySelector('#cap').textContent === h && document.querySelectorAll('.tray [data-word]').length === 3, hungry);
         }
+        if (await p.locator('.lanes').count()) { // driving: every lane sends its vehicle off and gets the next one, all six words come by
+          const f = `${name} driving`, seen = new Set(), lanes = await p.locator('.lane').count();
+          for (let r = 0; r < 3; r++) {
+            for (let k = 0; k < lanes; k++) { const l = p.locator('.lane').nth(k), word = await l.getAttribute('aria-label'); await l.tap(); const c = await p.textContent('#cap'); ok(c.startsWith(word) && await l.locator('.ride.drive').count() === 1, `${f}: ${word} does not go`); seen.add(word); }
+            await p.waitForTimeout(2600); ok(await p.$$eval('.ride', a => a.every(e => { const r = e.getBoundingClientRect(), o = e.parentElement.getBoundingClientRect(); return e.className === 'ride' && r.left >= 0 && r.right < o.left + o.width * .6 && r.top >= o.top - 1 && r.bottom <= o.bottom + 1; })), `${f}: a lane is empty after round ${r + 1}`);
+          }
+          ok(seen.size === 6, `${f}: ${seen.size} of 6 words came by`);
+        }
         await mash(p, `${name} mode ${m + 1}`);
       }
     }
-    ok(packs > 0, `${size}: no theme pack opened`);
   }));
   jobs.push(guard('language', async () => {
     const p = await open('language', 390, 844), en = await p.textContent('#t1'); await p.tap('#lang'); ok(await p.textContent('#t1') !== en, 'language: toggle does nothing');
     await p.reload(); await p.waitForSelector('.tile'); ok(await p.textContent('#t1') !== en, 'language: choice not remembered'); await p.locator('.tile').nth(1).tap(); await mash(p, 'Thai mode');
   }));
-  await Promise.all(jobs); await b.close();
+  await Promise.all(jobs); await b.close(); for (const s in packs) ok(packs[s] > 0, `${s}: no theme pack opened`);
   if (fails.length) { console.error('FAIL\n- ' + [...new Set(fails)].join('\n- ')); process.exit(1); }
   console.log('PASS: all games, 365 plan days, both languages');
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

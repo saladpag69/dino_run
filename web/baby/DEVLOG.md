@@ -1,5 +1,12 @@
 # Little Learners devlog
 
+## 2027-01-02: "Go, go, go!", and Vehicles joins the 365-day plan
+- New pack mode `go`: sky, rails, road and sea. Each lane is one big button: tap it and its vehicle makes its sound and drives off, "Car! Go!", then the next one rolls in. The road takes turns with car, bus and truck, so all six words come by. All six sent = small celebration.
+- The plan's Vehicles weeks (week 7, then every 13 weeks) now open this pack instead of Memory. Memory stays on the home page.
+- Gate: every lane must send its vehicle off and get a new one, and all six words must come by. The 13 theme weeks now run on three pages at once; same checks, less waiting.
+- Tested: full gate; three rounds of all lanes at 360x640, 320x568, 844x390 (Thai), 568x320 and 768x1024 (Thai), opened from the plan and from home, with screenshots.
+- Not tested: real phones, how the sounds and the voice really sound, the Mali web font (blocked here).
+
 ## 2027-01-01: Vehicles pack, tap & hear and find it
 - Third theme pack, with its own home tile: car, bus, truck, boat, plane, train. Drawn in SVG from the side, all facing right, ready for the road game.
 - Each vehicle has a short, soft sound made in code (horn, rumble, ship's horn, take-off, train whistle). A word can carry a sound (`snd`); its name is spoken 0.65 s later so both can be heard.

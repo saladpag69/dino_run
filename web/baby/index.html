@@ -115,6 +115,23 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .chew .mk-open{animation:chew .3s 3}.full .mk-all,.hop .mk-all{animation:hop .5s 2}
 @keyframes chew{50%{transform:scaleY(.25)}}
 @keyframes hop{40%{transform:translateY(-10px)}}
+.mode .go2{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr);gap:0}
+.mode .go2 svg{background:linear-gradient(#0000 76%,#6b6880 0);border-radius:12px}
+.lanes{position:absolute;inset:0;display:grid;grid-auto-rows:minmax(0,1fr)}
+.lane{position:relative;overflow:hidden;padding:0;touch-action:none;container-type:size}
+.lane.sky{background:radial-gradient(ellipse 5vh 2.8vh at 62% 36%,#fff 98%,#0000),radial-gradient(ellipse 4vh 4vh at calc(62% + 4.5vh) 29%,#fff 98%,#0000),radial-gradient(ellipse 5vh 2.5vh at calc(62% + 9vh) 37%,#fff 98%,#0000),#aadcff}
+.lane.rail{background:linear-gradient(#0000 86%,#8d8aa0 0 91%,#0000 0),repeating-linear-gradient(90deg,#8a5a3c 0 14px,#0000 0 34px) 0 100%/100% 9% no-repeat,#bfe59a}
+.lane.road{background:repeating-linear-gradient(90deg,#fff 0 34px,#0000 0 68px) 0 52%/100% 6% no-repeat,linear-gradient(#d9d3e2 7%,#6b6880 0 94%,#d9d3e2 0)}
+.lane.sea{background:linear-gradient(#d5f1ff 86%,#3aa8ff 0)}
+.ride{position:absolute;left:4%;bottom:4%;height:88%;aspect-ratio:1.2;pointer-events:none}
+.sea .ride{bottom:0}
+.ride svg{width:100%;height:100%;display:block}
+.ride.drive{transition:transform 1.5s cubic-bezier(.5,0,.9,.6);transform:translateX(104cqw)}
+.sky .ride.drive{transform:translate(104cqw,-22cqh) rotate(-9deg)}
+.ride.wait{transform:translateX(-50cqw)}
+.ride.come{transition:transform .8s ease-out}
+.ride.drive svg,.ride.come svg{animation:bump .3s infinite}
+@keyframes bump{50%{transform:translateY(-3%)}}
 .peek{position:absolute;inset:0;width:100%;height:100%;background:none;padding:4px 8px 12px;touch-action:none}
 .peek .box,.peeks{position:relative;display:block;width:100%;height:100%}
 .peek .box>*,.peeks>*{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
@@ -557,7 +574,7 @@ const PACKS = {
     fruitWord('apple', 'Apple', 'แอปเปิล'), fruitWord('banana', 'Banana', 'กล้วย'), fruitWord('orange', 'Orange', 'ส้ม'),
     fruitWord('mango', 'Mango', 'มะม่วง'), fruitWord('watermelon', 'Watermelon', 'แตงโม'), fruitWord('papaya', 'Papaya', 'มะละกอ'),
   ] },
-  vehicles: { name: ['Vehicles', 'ยานพาหนะ'], pic: '🚗', c: '#118ab2', bg: '#d9ecf5', modes: ['tap', 'find'], words: [
+  vehicles: { name: ['Vehicles', 'ยานพาหนะ'], pic: '🚗', c: '#118ab2', bg: '#d9ecf5', modes: ['tap', 'find', 'go'], lanes: [['sky', 'plane'], ['rail', 'train'], ['road', 'car', 'bus', 'truck'], ['sea', 'boat']], words: [
     rideWord('car', 'Car', 'รถยนต์'), rideWord('bus', 'Bus', 'รถเมล์'), rideWord('truck', 'Truck', 'รถบรรทุก'),
     rideWord('boat', 'Boat', 'เรือ'), rideWord('plane', 'Plane', 'เครื่องบิน'), rideWord('train', 'Train', 'รถไฟ'),
   ] },
@@ -676,6 +693,27 @@ const MODES = {
     });
     mk.addEventListener('pointerdown', e => { e.preventDefault(); boop(); pulse('hop', 1000); if (!mk.classList.contains('full') && eaten < pack.words.length) say('I’m hungry!', 'หิวจังเลย'); });
     hungry();
+    return () => { alive = false; timers.forEach(clearTimeout); };
+  } },
+  go: { name: ['Go, go, go!', 'ออกเดินทาง'], ic: '🚦', art: p => `<span class="art go2">${p.words[5].pic}${p.words[0].pic}</span>`, run(st, pack) {
+    // every lane is one big button: tap it and its vehicle drives off, then the lane's next one rolls in
+    const sent = new Set(), timers = new Set(); let alive = true, cheer = 0;
+    const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (alive) f(); }, ms); timers.add(t); return t; };
+    st.innerHTML = `<div class="lanes">${pack.lanes.map(l => `<button class="lane ${l[0]}"><span class="ride"></span></button>`).join('')}</div>`;
+    st.querySelectorAll('.lane').forEach((b, k) => {
+      const ids = pack.lanes[k].slice(1), ride = b.firstChild; let n = 0, w = null, busy = false;
+      const load = () => { w = pack.words.find(o => o.id === ids[n % ids.length]); b.dataset.word = w.id; b.setAttribute('aria-label', L(w.en, w.n)); ride.innerHTML = w.pic; };
+      load();
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (busy) { note(k); burst(e.clientX, e.clientY, 6); return; }
+        busy = true; w.snd(); say(`${w.en}! Go!`, `${w.n} ไปเลย`, 650); ride.className = 'ride drive';
+        sent.add(w.id); clearTimeout(cheer);
+        if (sent.size === pack.words.length) cheer = later(() => { sent.clear(); burst(innerWidth / 2, innerHeight / 2, 50); chime(); say('Great job!', 'เก่งมาก'); }, 2600);
+        later(() => { n++; load(); ride.className = 'ride wait'; void ride.offsetWidth; ride.className = 'ride come'; }, 1600);
+        later(() => { ride.className = 'ride'; busy = false; }, 2400);
+      });
+    });
+    say('Tap and go!', 'แตะแล้วออกเดินทาง');
     return () => { alive = false; timers.forEach(clearTimeout); };
   } },
 };
@@ -948,7 +986,7 @@ const THEMES = [
   { en: 'Fruits', th: 'ผลไม้', e: '🍎', c: '#ef476f', game: 'pack-fruits', song: 'buns',
     words: PACKS.fruits.words.map(w => [w.en, w.n]),
     acts: ['ให้ลูกจับ ดม และบอกชื่อผลไม้จริง 2–3 ชนิด', 'ให้ลูกลองปอกกล้วยเอง แล้วกินด้วยกัน (หั่นชิ้นเล็กกันสำลัก)', 'ช่วยกันล้างผลไม้ในกะละมัง', 'เล่นขายของ: วางผลไม้ของเล่นแล้วซื้อขายกัน “One banana, please!”', 'ผ่าผลไม้ให้ดูข้างใน (ผู้ใหญ่ใช้มีด) แล้วชี้เมล็ด'] },
-  { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'memory', pack: 'vehicles', song: 'row',
+  { en: 'Vehicles', th: 'ยานพาหนะ', e: '🚗', c: '#118ab2', game: 'pack-vehicles', song: 'row',
     words: PACKS.vehicles.words.map(w => [w.en, w.n]),
     acts: ['นั่งดูรถหน้าบ้านแล้วชี้ “Car! Bus! Truck!”', 'ทำรถไฟจากกล่องกระดาษ ผูกเชือกแล้วลากตุ๊กตาไปเที่ยว', 'ทายเสียงยานพาหนะ: บรื้น ปู๊นๆ วี้หว่อ', 'พับเรือกระดาษลอยในกะละมัง (ผู้ใหญ่อยู่ด้วยตลอด)', 'กางแขนเป็นเครื่องบินบินรอบห้อง แล้วลงจอดบนหมอน'] },
   { en: 'Sky & Weather', th: 'ท้องฟ้าและอากาศ', e: '☀️', c: '#f4a261', game: 'balloon', song: 'twinkle',
